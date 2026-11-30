@@ -1,6 +1,8 @@
 // Copyright (C) 2024-2026 UnionTech Software Technology Co., Ltd.
 // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import Waylib.Server
@@ -12,6 +14,8 @@ Item {
     required property SurfaceWrapper surface
 
     readonly property real edgeSize: 10
+    readonly property rect resizeRect: Qt.rect(shadow.x - edgeSize, shadow.y - edgeSize,
+                                               shadow.width + 2 * edgeSize, shadow.height + 2 * edgeSize)
 
     visible: surface && surface.visibleDecoration && surface.visible
     x: shadow.boundingRect.x
@@ -19,65 +23,55 @@ Item {
     width: shadow.boundingRect.width
     height: shadow.boundingRect.height
 
-    MouseArea {
-        id: resizeArea
+    Repeater {
+        model: [Qt.TopEdge, Qt.BottomEdge, Qt.LeftEdge, Qt.RightEdge]
 
-        readonly property XWaylandSurface xwaylandSurface: root.surface.shellSurface as XWaylandSurface
+        MouseArea {
+            required property int modelData
+            readonly property bool horizontal: modelData === Qt.TopEdge || modelData === Qt.BottomEdge
+            readonly property int edges: edgesAt(mouseX, mouseY)
 
-        containmentMask: FrameInputMask {
-            id: resizeMask
-            geometry: root.surface.frameGeometry
-            frameItem: root.surface.frameItem
-            target: resizeArea
-            resizeMargin: root.edgeSize
-        }
+            enabled: root.surface.type !== SurfaceWrapper.Type.XdgPopup
+                        && root.surface.type !== SurfaceWrapper.Type.Layer
+                        && root.surface.type !== SurfaceWrapper.Type.SplashScreen
 
-        // Do not manufacture a frame around an arbitrary X11 input shape.
-        enabled: surface.isResizable && !surface.prelaunchSplash
-                    && !(xwaylandSurface && xwaylandSurface.hasInputShape)
-                    && surface.type !== SurfaceWrapper.Type.XdgPopup
-                    && surface.type !== SurfaceWrapper.Type.Layer
-                    && surface.type !== SurfaceWrapper.Type.SplashScreen
-        property int edges: 0
+            x: modelData === Qt.RightEdge ? shadow.x + shadow.width : root.resizeRect.x
+            y: horizontal ? (modelData === Qt.TopEdge ? root.resizeRect.y : shadow.y + shadow.height) : shadow.y
+            width: horizontal ? root.resizeRect.width : root.edgeSize
+            height: horizontal ? root.edgeSize : shadow.height
 
-        anchors {
-            fill: shadow
-            margins: -root.edgeSize
-        }
+            hoverEnabled: true
+            Cursor.shape: {
+                switch (edges) {
+                case Qt.TopEdge:
+                    return CursorShape.TopSide
+                case Qt.RightEdge:
+                    return CursorShape.RightSide
+                case Qt.BottomEdge:
+                    return CursorShape.BottomSide
+                case Qt.LeftEdge:
+                    return CursorShape.LeftSide
+                case Qt.TopEdge | Qt.LeftEdge:
+                    return CursorShape.TopLeftCorner
+                case Qt.TopEdge | Qt.RightEdge:
+                    return CursorShape.TopRightCorner
+                case Qt.BottomEdge | Qt.LeftEdge:
+                    return CursorShape.BottomLeftCorner
+                case Qt.BottomEdge | Qt.RightEdge:
+                    return CursorShape.BottomRightCorner
+                }
 
-        hoverEnabled: true
-        Cursor.shape: {
-            switch(edges) {
-            case Qt.TopEdge:
-                return CursorShape.TopSide
-            case Qt.RightEdge:
-                return CursorShape.RightSide
-            case Qt.BottomEdge:
-                return CursorShape.BottomSide
-            case Qt.LeftEdge:
-                return CursorShape.LeftSide
-            case Qt.TopEdge | Qt.LeftEdge:
-                return CursorShape.TopLeftCorner
-            case Qt.TopEdge | Qt.RightEdge:
-                return CursorShape.TopRightCorner
-            case Qt.BottomEdge | Qt.LeftEdge:
-                return CursorShape.BottomLeftCorner
-            case Qt.BottomEdge | Qt.RightEdge:
-                return CursorShape.BottomRightCorner
+                return Qt.ArrowCursor
             }
 
-            return Qt.ArrowCursor;
-        }
+            function edgesAt(localX: real, localY: real): int {
+                const position = Qt.point(x + localX, y + localY)
+                return WaylibHelper.getEdges(root.resizeRect, position, root.edgeSize) || modelData
+            }
 
-        onPositionChanged: function (event) {
-            edges = resizeMask.edgesAt(Qt.point(event.x, event.y))
-        }
-
-        onPressed: function (event) {
-            // Touch presses need not have a preceding hover event.
-            edges = resizeMask.edgesAt(Qt.point(event.x, event.y))
-            if (edges)
-                surface.resizeRequested(edges, /*overrideCursor=*/true)
+            onPressed: function (event) {
+                root.surface.resizeRequested(edgesAt(event.x, event.y))
+            }
         }
     }
 
