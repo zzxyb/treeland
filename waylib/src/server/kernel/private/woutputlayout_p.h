@@ -14,10 +14,6 @@ public:
     WOutputLayoutPrivate(WOutputLayout *qq);
     ~WOutputLayoutPrivate();
 
-    inline wlr_output_layout *handle() const {
-        return m_handle;
-    }
-
     void doAdd(WOutput *output);
 
     W_DECLARE_PUBLIC(WOutputLayout)
@@ -30,7 +26,7 @@ public:
     int implicitHeight { 0 };
 
 private:
-    wlr_output_layout *m_handle = nullptr;
+    wlr_output_layout *handle = nullptr;
 };
 
 WAYLIB_SERVER_END_NAMESPACE
