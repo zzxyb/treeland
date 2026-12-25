@@ -15,7 +15,7 @@ class CaptureManagerV1;
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
 class WServer;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WExtForeignToplevelListV1;
 WAYLIB_SERVER_END_NAMESPACE
 
@@ -28,7 +28,7 @@ public:
     CaptureManager(WServer *server, RootSurfaceContainer *root, QObject *parent = nullptr);
     ~CaptureManager() override;
 
-    void installProtocol(QmlEngine *engine, WOutputRenderWindow *window);
+    void installProtocol(QmlEngine *engine, WGloablRenderWindow *window);
     bool isSelecting() const;
     void cancelSelection();
 

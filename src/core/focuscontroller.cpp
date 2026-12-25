@@ -20,7 +20,7 @@
 #endif
 #include <wsurfaceitem.h>
 #include <wxdgpopupsurface.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 
 #include <wlr_all.h>
 

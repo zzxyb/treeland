@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 
 #include "wsgtextureprovider.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "wrenderhelper.h"
 #include "private/wglobal_p.h"
 #include "wayliblogging.h"
@@ -18,7 +18,7 @@ WAYLIB_SERVER_BEGIN_NAMESPACE
 class Q_DECL_HIDDEN WSGTextureProviderPrivate : public WObjectPrivate
 {
 public:
-    WSGTextureProviderPrivate(WSGTextureProvider *qq, WOutputRenderWindow *window)
+    WSGTextureProviderPrivate(WSGTextureProvider *qq, WGloablRenderWindow *window)
         : WObjectPrivate(qq)
         , window(window)
     {
@@ -90,7 +90,7 @@ public:
 
     W_DECLARE_PUBLIC(WSGTextureProvider)
 
-    QPointer<WOutputRenderWindow> window;
+    QPointer<WGloablRenderWindow> window;
 
     // wlroots resources
     wlr_texture *texture = nullptr;
@@ -102,13 +102,13 @@ public:
     bool smooth = true;
 };
 
-WSGTextureProvider::WSGTextureProvider(WOutputRenderWindow *window)
+WSGTextureProvider::WSGTextureProvider(WGloablRenderWindow *window)
     : WObject(*new WSGTextureProviderPrivate(this, window))
 {
 
 }
 
-WOutputRenderWindow *WSGTextureProvider::window() const
+WGloablRenderWindow *WSGTextureProvider::window() const
 {
     W_D(const WSGTextureProvider);
     return d->window;

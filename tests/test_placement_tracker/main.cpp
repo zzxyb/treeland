@@ -25,7 +25,7 @@
 #include <wbackend.h>
 #include <woutput.h>
 #include <woutputlayout.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wsocket.h>
 #include <wxdgshell.h>
@@ -341,7 +341,7 @@ private Q_SLOTS:
         };
 
         connect(server->window(),
-                &WOutputRenderWindow::outputViewportInitialized,
+                &WGloablRenderWindow::outputViewportInitialized,
                 this,
                 [ensureOutputInLayout](WOutputViewport *viewport) {
                     ensureOutputInLayout(viewport->output());

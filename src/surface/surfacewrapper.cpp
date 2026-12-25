@@ -24,7 +24,7 @@
 #include <wlayersurfaceitem.h>
 #include <woutput.h>
 #include <woutputitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wsocket.h>
 #include <wxdgpopupsurfaceitem.h>
 #include <wxdgtoplevelsurfaceitem.h>
@@ -1921,7 +1921,7 @@ void SurfaceWrapper::updateClipRect()
 {
     if (!clip() || !window())
         return;
-    auto rw = qobject_cast<WOutputRenderWindow *>(window());
+    auto rw = qobject_cast<WGloablRenderWindow *>(window());
     Q_ASSERT(rw);
     rw->markItemClipRectDirty(this);
 }

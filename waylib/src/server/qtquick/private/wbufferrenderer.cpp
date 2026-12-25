@@ -14,7 +14,7 @@
 #include "wsgdamagetracker_p.h"
 #include "wsgdamagenode_p.h"
 #include "woutput.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 
 #include <wlr_all.h>
 
@@ -376,10 +376,10 @@ QSGTextureProvider *WBufferRenderer::textureProvider() const
 WSGTextureProvider *WBufferRenderer::wTextureProvider() const
 {
     Q_D(const WBufferRenderer);
-    auto w = qobject_cast<WOutputRenderWindow*>(window());
+    auto w = qobject_cast<WGloablRenderWindow*>(window());
     auto priv = QQuickItemPrivate::get(this);
     if (!w || !priv->sceneGraphRenderContext() || QThread::currentThread() != priv->sceneGraphRenderContext()->thread()) {
-        qCWarning(lcWlBufferRenderer, "WBufferRenderer::textureProvider: can only be queried on the rendering thread of an WOutputRenderWindow");
+        qCWarning(lcWlBufferRenderer, "WBufferRenderer::textureProvider: can only be queried on the rendering thread of an WGloablRenderWindow");
         return nullptr;
     }
 
@@ -400,9 +400,9 @@ QTransform WBufferRenderer::inputMapToOutput(const QSize &pixelSize) const
                             pixelSize, d->devicePixelRatio);
 }
 
-WOutputRenderWindow *WBufferRenderer::outputRenderWindow() const
+WGloablRenderWindow *WBufferRenderer::outputRenderWindow() const
 {
-    return qobject_cast<WOutputRenderWindow*>(window());
+    return qobject_cast<WGloablRenderWindow*>(window());
 }
 
 QTransform WBufferRenderer::inputMapToOutput(const QRectF &sourceRect, const QRectF &targetRect,

@@ -10,7 +10,7 @@
 #include <wquickcursor.h>
 #include <wquickoutputlayout.h>
 #include <wrenderhelper.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 
 #include <wlr_all.h>
@@ -27,7 +27,7 @@ TestHelper::TestHelper(QObject *parent)
     m_cursor->setLayout(m_outputLayout);
 }
 
-void TestHelper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
+void TestHelper::initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine)
 {
     m_backend = m_server->attach<WBackend>();
     m_server->start();
@@ -62,7 +62,7 @@ void TestHelper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngin
     m_compositor = wlr_compositor_create(m_server->handle(), 6, m_renderer);
     wlr_subcompositor_create(m_server->handle());
 
-    connect(window, &WOutputRenderWindow::outputViewportInitialized, this, [](WOutputViewport *viewport) {
+    connect(window, &WGloablRenderWindow::outputViewportInitialized, this, [](WOutputViewport *viewport) {
         auto *output = viewport->output();
         // Keep the "already enabled" marker on the WOutput object itself:
         // it is released with the output, so a recycled wlr_output address

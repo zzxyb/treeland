@@ -10,7 +10,7 @@
 #include <WBackend>
 #include <wquickoutputlayout.h>
 #include <wrenderhelper.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wcursor.h>
 #include <woutputitem.h>
@@ -34,7 +34,7 @@ Helper::Helper(QObject *parent)
     , m_outputLayout(new WQuickOutputLayout(m_server))
     , m_cursor(new WCursor(this))
 {
-    m_renderWindow = new WOutputRenderWindow();
+    m_renderWindow = new WGloablRenderWindow();
     m_renderWindow->setColor(Qt::black);
 
     m_seat = m_server->attach<WSeat>();
@@ -139,7 +139,7 @@ void Helper::initProtocols(QQmlEngine *qmlEngine)
     m_compositor = wlr_compositor_create(m_server->handle(), 6, m_renderer);
     wlr_subcompositor_create(m_server->handle());
 
-    connect(m_renderWindow, &WOutputRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
+    connect(m_renderWindow, &WGloablRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
         // Trigger wlr_output::frame signal in order to ensure WOutputHelper::renderable
         // property is true, OutputRenderWindow when will render this output in next frame.
         {
@@ -148,10 +148,10 @@ void Helper::initProtocols(QQmlEngine *qmlEngine)
             // Enable on default
             auto *wlrOutput = output->handle();
             // Don't care for WOutput::isEnabled, must do WOutput::commit here,
-            // In order to ensure trigger qw_output::frame signal, WOutputRenderWindow
+            // In order to ensure trigger qw_output::frame signal, WGloablRenderWindow
             // needs this signal to render next frmae. Because qw_output::frame signal
-            // maybe Q_EMIT before WOutputRenderWindow::attach, if no commit here,
-            // WOutputRenderWindow will ignore this ouptut on render.
+            // maybe Q_EMIT before WGloablRenderWindow::attach, if no commit here,
+            // WGloablRenderWindow will ignore this ouptut on render.
             if (!output->property("_Enabled").toBool()) {
                 output->setProperty("_Enabled", true);
                 wlr_output_state newState;

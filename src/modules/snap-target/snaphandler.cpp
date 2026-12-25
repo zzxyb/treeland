@@ -11,7 +11,7 @@
 #include <wcursor.h>
 #include <wlr_all.h>
 #include <woutputitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wseat.h>
 #include <wserver.h>
 #include <wsurfaceitem.h>
@@ -49,7 +49,7 @@ SurfaceWrapper *snapMaskWrapperFor(QQuickItem *item)
     return nullptr;
 }
 
-QList<SnappableTarget> collectSnappableTargets(WOutputRenderWindow *renderWindow)
+QList<SnappableTarget> collectSnappableTargets(WGloablRenderWindow *renderWindow)
 {
     QList<SnappableTarget> result;
     if (!renderWindow || !renderWindow->contentItem())
@@ -58,7 +58,7 @@ QList<SnappableTarget> collectSnappableTargets(WOutputRenderWindow *renderWindow
     QList<QPointer<QQuickItem>> outputItems;
 
     auto items =
-        WOutputRenderWindow::paintOrderItemList(renderWindow->contentItem(),
+        WGloablRenderWindow::paintOrderItemList(renderWindow->contentItem(),
                                                 [&outputItems](QQuickItem *item) -> bool {
                                                     if (!item->isVisible())
                                                         return false;
@@ -129,12 +129,12 @@ public:
         return m_global;
     }
 
-    WOutputRenderWindow *renderWindow() const
+    WGloablRenderWindow *renderWindow() const
     {
         return m_renderWindow;
     }
 
-    void setRenderWindow(WOutputRenderWindow *renderWindow)
+    void setRenderWindow(WGloablRenderWindow *renderWindow)
     {
         m_renderWindow = renderWindow;
     }
@@ -150,7 +150,7 @@ private:
     void sendSnappableTarget(const SnappableTarget &target);
     void stopSnapping();
 
-    QPointer<WOutputRenderWindow> m_renderWindow;
+    QPointer<WGloablRenderWindow> m_renderWindow;
     QPointer<WSeat> m_seat;
 
     Resource *m_activeResource = nullptr;
@@ -286,12 +286,12 @@ SnapTargetV1::SnapTargetV1(QObject *parent)
 
 SnapTargetV1::~SnapTargetV1() = default;
 
-WOutputRenderWindow *SnapTargetV1::outputRenderWindow() const
+WGloablRenderWindow *SnapTargetV1::outputRenderWindow() const
 {
     return d->renderWindow();
 }
 
-void SnapTargetV1::setOutputRenderWindow(WOutputRenderWindow *renderWindow)
+void SnapTargetV1::setOutputRenderWindow(WGloablRenderWindow *renderWindow)
 {
     d->setRenderWindow(renderWindow);
 }

@@ -3,7 +3,7 @@
 #include "modules/capture/capture.h"
 #include "server-bridge.h"
 
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wserver.h>
 
 WAYLIB_SERVER_USE_NAMESPACE

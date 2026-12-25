@@ -19,7 +19,7 @@
 #include "output/output.h"
 #include <wbackend.h>
 #include <wbufferitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wtextureproviderprovider.h>
 
 namespace {

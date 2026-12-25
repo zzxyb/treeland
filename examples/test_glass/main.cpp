@@ -6,7 +6,7 @@
 #include <WServer>
 #include <WBackend>
 #include <WOutput>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wlogging.h>
 
 #include <wlr_all.h>
@@ -55,7 +55,7 @@ int main(int argc, char *argv[]) {
     Q_ASSERT(helper);
     helper->setWallpaperSource(wallpaperSource);
 
-    auto window = waylandEngine.rootObjects().first()->findChild<WOutputRenderWindow*>();
+    auto window = waylandEngine.rootObjects().first()->findChild<WGloablRenderWindow*>();
     Q_ASSERT(window);
 
     helper->initProtocols(window, &waylandEngine);

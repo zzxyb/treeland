@@ -91,7 +91,7 @@ public:
     bool isTextureProvider() const override;
     QSGTextureProvider *textureProvider() const override;
     WSGTextureProvider *wTextureProvider() const override;
-    WOutputRenderWindow *outputRenderWindow() const override;
+    WGloablRenderWindow *outputRenderWindow() const override;
 
     QTransform inputMapToOutput(const QSize &pixelSize) const;
     static QTransform inputMapToOutput(const QRectF &sourceRect, const QRectF &targetRect,

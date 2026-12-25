@@ -12,7 +12,7 @@
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
 class WServer;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WQuickOutputLayout;
 class WCursor;
 class WSeat;
@@ -37,7 +37,7 @@ class TestHelper : public QObject
 public:
     explicit TestHelper(QObject *parent = nullptr);
 
-    void initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine);
+    void initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine);
     bool usesSoftwareRenderer() const;
 
 private:

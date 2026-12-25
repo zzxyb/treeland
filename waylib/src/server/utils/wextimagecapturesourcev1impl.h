@@ -28,7 +28,7 @@ WAYLIB_SERVER_BEGIN_NAMESPACE
 class WBufferRenderer;
 class WSGViewport;
 class WOutput;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 
 class WAYLIB_SERVER_EXPORT WExtImageCaptureSourceV1Impl : public QObject
 {
@@ -94,7 +94,7 @@ private:
 
     QPointer<QQuickItem> m_sourceItem;
     QPointer<QQuickItem> m_renderRoot;
-    QPointer<WOutputRenderWindow> m_renderWindow;
+    QPointer<WGloablRenderWindow> m_renderWindow;
     QPointer<WOutput> m_output;
     std::optional<WResourceDestroyListener<WExtImageCaptureSourceV1Impl>> m_resourceDestroyListener;
     unsigned m_sessionCount = 0;

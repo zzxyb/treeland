@@ -9,7 +9,7 @@
 #include "core/rootsurfacecontainer.h"
 #include "workspace/workspace.h"
 
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 
 SessionSwitcher::SessionSwitcher(Workspace *workspace, QmlEngine *engine, WaylandServer *runtime,
                                  DesktopEnvironment *desktop)

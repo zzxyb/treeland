@@ -11,7 +11,7 @@
 #include "output/output.h"
 
 #include <wbackend.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 
 #include "treelanduserconfig.hpp"

@@ -145,7 +145,7 @@ protected:
     friend class QWlrootsRenderWindow;
     friend class WEventJunkman;
     friend class WCursorShapeManagerV1;
-    friend class WOutputRenderWindow;
+    friend class WGloablRenderWindow;
 
     void create(WServer *server) override;
     void destroy(WServer *server) override;

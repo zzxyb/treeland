@@ -24,7 +24,7 @@
 #include <QTest>
 #include <QVector4D>
 
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wlr_all.h>
 #include <wserver.h>
@@ -66,7 +66,7 @@ class GlassEffectTest : public QObject
     Q_OBJECT
 
 public:
-    static void setGlobals(WOutputRenderWindow *w, QQuickItem *s, QQuickItem *g, TestHelper *h)
+    static void setGlobals(WGloablRenderWindow *w, QQuickItem *s, QQuickItem *g, TestHelper *h)
     {
         m_window = w;
         m_scene = s;
@@ -75,7 +75,7 @@ public:
     }
 
 private:
-    static inline WOutputRenderWindow *m_window = nullptr;
+    static inline WGloablRenderWindow *m_window = nullptr;
     static inline QQuickItem *m_scene = nullptr;
     static inline QQuickItem *m_glass = nullptr;
     static inline TestHelper *m_helper = nullptr;
@@ -1081,7 +1081,7 @@ int main(int argc, char *argv[])
         return 1;
 
     auto *root = engine.rootObjects().first();
-    auto *window = root->findChild<WOutputRenderWindow *>("renderWindow");
+    auto *window = root->findChild<WGloablRenderWindow *>("renderWindow");
     Q_ASSERT(window);
 
     auto *helper = engine.singletonInstance<TestHelper *>("TestGlass", "TestHelper");
@@ -1090,7 +1090,7 @@ int main(int argc, char *argv[])
     window->setVisible(true);  // QQuickItem::grabToImage requires isVisible
 
     // Wait for the headless output to be created and the scene to be ready.
-    QSignalSpy initSpy(window, &WOutputRenderWindow::outputViewportInitialized);
+    QSignalSpy initSpy(window, &WGloablRenderWindow::outputViewportInitialized);
     if (initSpy.isEmpty())
         initSpy.wait(5000);
     QTest::qWait(500); // let the scene graph settle

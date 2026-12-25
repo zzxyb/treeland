@@ -15,7 +15,7 @@
 #include "shortcutmanager.h"
 #include "treelandconfig.hpp"
 #include "workspace/workspace.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 
 #include <optional>
 

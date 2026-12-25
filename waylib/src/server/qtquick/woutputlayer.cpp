@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 
 #include "woutputlayer.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "wrenderhelper.h"
 #include "wayliblogging.h"
 #include "woutputviewport.h"
@@ -33,7 +33,7 @@ public:
 
     W_DECLARE_PUBLIC(WOutputLayer)
 
-    WOutputRenderWindow *window = nullptr;
+    WGloablRenderWindow *window = nullptr;
     uint enabled:1;
     uint force:1;
     uint keepLayer:1;
@@ -51,7 +51,7 @@ void WOutputLayerPrivate::updateWindow()
 {
     W_Q(WOutputLayer);
 
-    auto newWindow = qobject_cast<WOutputRenderWindow*>(q->parent()->window());
+    auto newWindow = qobject_cast<WGloablRenderWindow*>(q->parent()->window());
     if (newWindow == window)
         return;
     if (window)

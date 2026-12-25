@@ -11,7 +11,7 @@
 #include <wquickcursor.h>
 #include <wquickoutputlayout.h>
 #include <wrenderhelper.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 
 #include <wlr_all.h>
@@ -37,7 +37,7 @@ Helper::Helper(QObject *parent)
     m_cursor->setLayout(m_outputLayout);
 }
 
-void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
+void Helper::initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine)
 {
     m_backend = m_server->attach<WBackend>();
     m_server->start();
@@ -76,7 +76,7 @@ void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
     m_compositor = wlr_compositor_create(m_server->handle(), 6, m_renderer);
     wlr_subcompositor_create(m_server->handle());
 
-    connect(window, &WOutputRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
+    connect(window, &WGloablRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
         // Trigger QWOutput::frame signal in order to ensure WOutputHelper::renderable
         // property is true, OutputRenderWindow when will render this output in next frame.
         {
@@ -85,10 +85,10 @@ void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
             // Enable on default
             auto *wlrOutput = output->handle();
             // Don't care for WOutput::isEnabled, must do WOutput::commit here,
-            // In order to ensure trigger QWOutput::frame signal, WOutputRenderWindow
+            // In order to ensure trigger QWOutput::frame signal, WGloablRenderWindow
             // needs this signal to render next frmae. Because QWOutput::frame signal
-            // maybe Q_EMIT before WOutputRenderWindow::attach, if no commit here,
-            // WOutputRenderWindow will ignore this ouptut on render.
+            // maybe Q_EMIT before WGloablRenderWindow::attach, if no commit here,
+            // WGloablRenderWindow will ignore this ouptut on render.
             if (!output->property("_Enabled").toBool()) {
                 output->setProperty("_Enabled", true);
                 wlr_output_state newState;
@@ -125,7 +125,7 @@ int main(int argc, char *argv[]) {
     QQmlApplicationEngine waylandEngine;
     waylandEngine.loadFromModule("OutputViewport", "Main");
 
-    auto window = waylandEngine.rootObjects().first()->findChild<WOutputRenderWindow*>();
+    auto window = waylandEngine.rootObjects().first()->findChild<WGloablRenderWindow*>();
     Q_ASSERT(window);
 
     Helper *helper = waylandEngine.singletonInstance<Helper*>("OutputViewport", "Helper");

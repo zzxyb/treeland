@@ -7,7 +7,7 @@
 #include "modules/capture/capture.h"
 
 #include <wserver.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 
 CaptureManager::CaptureManager(WServer *server, RootSurfaceContainer *root, QObject *parent)
     : QObject(parent)
@@ -20,7 +20,7 @@ CaptureManager::~CaptureManager()
     teardown();
 }
 
-void CaptureManager::installProtocol(QmlEngine *engine, WOutputRenderWindow *window)
+void CaptureManager::installProtocol(QmlEngine *engine, WGloablRenderWindow *window)
 {
     m_engine = engine;
     m_captureManagerV1 = m_server->attach<CaptureManagerV1>();

@@ -29,7 +29,7 @@
 #include <woutputviewport.h>
 #include <wbufferdumper.h>
 #include <woutputhelper.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wseat.h>
 #include <wserver.h>
 #include <wsocket.h>
@@ -909,7 +909,7 @@ void TreelandRemoteSource::collectCurrentWorkspaceModelWindows(QList<WindowInfo>
 
     QList<SurfaceWrapper *> workspaceSurfaces;
     int currentId = workspaceModel->id();
-    WOutputRenderWindow::paintOrderItemList(
+    WGloablRenderWindow::paintOrderItemList(
         WaylandServer::instance()->workspace(),
         [&workspaceSurfaces, currentId](QQuickItem *item) -> bool {
             auto surfaceWrapper = qobject_cast<SurfaceWrapper *>(item);
@@ -1638,7 +1638,7 @@ static LockedBuffer lockBuffer(wlr_buffer *buffer)
 class SnapshotTextureProvider : public QObject, public WTextureProviderProvider
 {
 public:
-    SnapshotTextureProvider(WOutputRenderWindow *window, LockedBuffer buffer,
+    SnapshotTextureProvider(WGloablRenderWindow *window, LockedBuffer buffer,
                             QObject *parent = nullptr)
         : QObject(parent)
         , m_buffer(std::move(buffer))
@@ -1648,13 +1648,13 @@ public:
         m_provider->setBuffer(m_buffer.get());
     }
 
-    WOutputRenderWindow *outputRenderWindow() const override { return m_window; }
+    WGloablRenderWindow *outputRenderWindow() const override { return m_window; }
     WSGTextureProvider *wTextureProvider() const override { return m_provider.get(); }
 
 private:
     LockedBuffer m_buffer;
     std::unique_ptr<WSGTextureProvider> m_provider;
-    WOutputRenderWindow *m_window = nullptr;
+    WGloablRenderWindow *m_window = nullptr;
 };
 
 // Remembers, per output, what the last successful commit put on screen: the
@@ -1675,7 +1675,7 @@ public:
     // Register an after-commit callback on the output's helper so the tracker
     // is updated on every committed frame. scheduleCommitJob is one-shot, so
     // the callback re-registers itself for the next frame.
-    void registerOutput(WOutputViewport *viewport, WOutputRenderWindow *window)
+    void registerOutput(WOutputViewport *viewport, WGloablRenderWindow *window)
     {
         if (!viewport || !window)
             return;
@@ -1706,7 +1706,7 @@ public:
     // Keep only registrations for outputs that still exist on the current
     // render window.
     void pruneTo(const QList<WOutputViewport *> &viewports,
-                 WOutputRenderWindow *currentWindow)
+                 WGloablRenderWindow *currentWindow)
     {
         for (int i = m_entries.size() - 1; i >= 0; --i) {
             const auto &entry = m_entries.at(i);
@@ -1763,7 +1763,7 @@ private:
 
     struct Entry {
         QPointer<WOutputViewport> viewport;
-        QPointer<WOutputRenderWindow> window;
+        QPointer<WGloablRenderWindow> window;
         QPointer<WOutputHelper> helper;
     };
 
@@ -1862,7 +1862,7 @@ private:
     QList<QPair<QPointer<WOutputViewport>, OutputContent>> m_contents;
 };
 
-static void forceOutputFrame(WOutputRenderWindow *window, WOutputViewport *viewport)
+static void forceOutputFrame(WGloablRenderWindow *window, WOutputViewport *viewport)
 {
     // Explicit render draws and commits a frame. Mark full damage so the
     // captured buffer is completely refreshed instead of depending on the
@@ -2062,7 +2062,7 @@ bool TreelandRemoteSource::startDamageRecording(QString outputName)
 
     auto *window = WaylandServer::instance()->window();
     m_damageRenderConnection = connect(
-        window, &WOutputRenderWindow::renderEnd, this,
+        window, &WGloablRenderWindow::renderEnd, this,
         [this, window](const QList<QPointer<WOutput>> &committedOutputs) {
             if (!m_damageRecording)
                 return;
@@ -2178,8 +2178,8 @@ bool TreelandRemoteSource::setDamageHighlight(bool enabled)
     auto *window = WaylandServer::instance()->window();
     if (!window)
         return false;
-    window->setDamageVisual(enabled ? WOutputRenderWindow::DamageVisual::Highlight
-                                    : WOutputRenderWindow::DamageVisual::Off);
+    window->setDamageVisual(enabled ? WGloablRenderWindow::DamageVisual::Highlight
+                                    : WGloablRenderWindow::DamageVisual::Off);
     return true;
 }
 
@@ -2188,7 +2188,7 @@ bool TreelandRemoteSource::setDamageHighlightColor(QColor color)
     noteActivity();
     if (!color.isValid())
         return false;
-    WOutputRenderWindow::setDamageHighlightColor(color);
+    WGloablRenderWindow::setDamageHighlightColor(color);
     return true;
 }
 
@@ -2197,7 +2197,7 @@ bool TreelandRemoteSource::setDamageHighlightOutlineColor(QColor color)
     noteActivity();
     if (!color.isValid())
         return false;
-    WOutputRenderWindow::setDamageHighlightOutlineColor(color);
+    WGloablRenderWindow::setDamageHighlightOutlineColor(color);
     return true;
 }
 
@@ -2206,7 +2206,7 @@ bool TreelandRemoteSource::setDamageHighlightFadeMs(int ms)
     noteActivity();
     if (ms <= 0)
         return false;
-    WOutputRenderWindow::setDamageHighlightFadeMs(ms);
+    WGloablRenderWindow::setDamageHighlightFadeMs(ms);
     return true;
 }
 
@@ -2215,7 +2215,7 @@ bool TreelandRemoteSource::setDamageTrackingEnabled(bool enabled)
     noteActivity();
     // Temporary: only the in-memory switch changes, the stored DConfig value
     // stays untouched. The window schedules a frame so the next render uses it.
-    WOutputRenderWindow::setDamageTrackingEnabled(enabled);
+    WGloablRenderWindow::setDamageTrackingEnabled(enabled);
     return true;
 }
 

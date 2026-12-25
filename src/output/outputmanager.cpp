@@ -39,7 +39,7 @@
 #include <woutputhelper.h>
 #include <woutputlayout.h>
 #include <woutputitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wxdgoutput.h>
 
@@ -177,7 +177,7 @@ bool applySavedOutputState(Output *output,
 
 OutputManager::OutputManager(RootSurfaceContainer *rootContainer,
                              TreelandConfig *config,
-                             WOutputRenderWindow *renderWindow,
+                             WGloablRenderWindow *renderWindow,
                              QObject *parent)
     : QObject(parent)
     , m_rootContainer(rootContainer)
@@ -379,7 +379,7 @@ void OutputManager::setXdgOutputManagers(WXdgOutputManager *manager,
             m_renderWindow->effectiveDevicePixelRatio());
     };
     connect(m_renderWindow,
-            &WOutputRenderWindow::effectiveDevicePixelRatioChanged,
+            &WGloablRenderWindow::effectiveDevicePixelRatioChanged,
             this,
             updateXWaylandOutputScale);
     updateXWaylandOutputScale();
@@ -1102,7 +1102,7 @@ const QList<Output *> &OutputManager::outputs() const
 
 Output *OutputManager::createNormalOutput(WAYLIB_SERVER_NAMESPACE::WOutput *output)
 {
-    Output *result = Output::create(output, ::qmlEngine(m_renderWindow), parent());
+    Output *result = Output::create(output, ::qmlEngine(m_renderWindow), m_cursorRenderPolicy, parent());
     // Session protocols publish isActive() as head.enabled, so desktop membership
     // is a configuration change. The native enabled flag is not: DPMS flips it
     // without taking the output out of the desktop.
@@ -1261,7 +1261,7 @@ bool OutputManager::testOutputState(const WAYLIB_SERVER_NAMESPACE::WOutputState 
         return false;
     }
 
-    WOutputRenderWindow *renderWindow = viewport->outputRenderWindow();
+    WGloablRenderWindow *renderWindow = viewport->outputRenderWindow();
     if (!renderWindow) {
         return false;
     }
@@ -1290,7 +1290,7 @@ QList<SurfaceWrapper *> OutputManager::workspaceSurfaces(Output *filterOutput) c
 {
     QList<SurfaceWrapper *> surfaces;
     auto *workspace = WaylandServer::instance()->workspace();
-    WAYLIB_SERVER_NAMESPACE::WOutputRenderWindow::paintOrderItemList(
+    WAYLIB_SERVER_NAMESPACE::WGloablRenderWindow::paintOrderItemList(
         workspace,
         [&surfaces, filterOutput, workspace](QQuickItem *item) -> bool {
             auto *surfaceWrapper = qobject_cast<SurfaceWrapper *>(item);
@@ -2326,7 +2326,7 @@ void OutputManager::testOrApplyConfiguration(WOutputManagerV1 *protocol,
             return;
         }
 
-        WOutputRenderWindow *renderWindow = viewport->outputRenderWindow();
+        WGloablRenderWindow *renderWindow = viewport->outputRenderWindow();
         if (!renderWindow) {
             qCWarning(lcTlCore) << "No renderWindow for output" << state.output->name();
             answerPendingConfiguration(false);
@@ -2477,7 +2477,7 @@ void OutputManager::handleOutputCommit(
     wlr_output_configuration_v1 *pendingConfig,
     quint64 generation,
     WAYLIB_SERVER_NAMESPACE::WOutputHelper::ExtraState extraState,
-    WAYLIB_SERVER_NAMESPACE::WOutputRenderWindow *renderWindow,
+    WAYLIB_SERVER_NAMESPACE::WGloablRenderWindow *renderWindow,
     WAYLIB_SERVER_NAMESPACE::WOutputViewport *viewport,
     QPointer<WAYLIB_SERVER_NAMESPACE::WOutput> output,
     QPoint outputPosition,

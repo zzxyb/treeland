@@ -79,7 +79,7 @@
 #include <WXdgOutput>
 #include <wayland-util.h>
 #include <woutputmanagerv1.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wpointerconstraintsv1.h>
 #include <wqmlcreator.h>
 #include <wquickcursor.h>
@@ -114,7 +114,7 @@ WaylandServer::WaylandServer(QObject *parent)
     , WObject()
     , m_defaultApplicationFont(QGuiApplication::font())
     , m_sessionManager(new SessionManager(this))
-    , m_renderWindow(new WOutputRenderWindow(this))
+    , m_renderWindow(new WGloablRenderWindow(this))
     , m_server(new WServer(this))
     , m_rootSurfaceContainer(new RootSurfaceContainer(m_renderWindow->contentItem()))
 {
@@ -151,9 +151,9 @@ WaylandServer::WaylandServer(QObject *parent)
     // Global damage-tracking switch: off restores the full-redraw path of the
     // renderer. Connect first so a stored value that arrives asynchronously
     // still reaches the renderer.
-    WOutputRenderWindow::setDamageTrackingEnabled(m_globalConfig->damageTracking());
+    WGloablRenderWindow::setDamageTrackingEnabled(m_globalConfig->damageTracking());
     connect(m_globalConfig, &TreelandConfig::damageTrackingChanged, this, [this] {
-        WOutputRenderWindow::setDamageTrackingEnabled(m_globalConfig->damageTracking());
+        WGloablRenderWindow::setDamageTrackingEnabled(m_globalConfig->damageTracking());
     });
     connect(m_globalConfig,
             &TreelandConfig::remoteDebugChanged,
@@ -382,7 +382,7 @@ QmlEngine *WaylandServer::qmlEngine() const
     return qobject_cast<QmlEngine *>(::qmlEngine(this));
 }
 
-WOutputRenderWindow *WaylandServer::window() const
+WGloablRenderWindow *WaylandServer::window() const
 {
     return m_renderWindow;
 }
@@ -984,9 +984,9 @@ QString WaylandServer::damageVisual() const
     if (!m_renderWindow)
         return QStringLiteral("off");
     switch (m_renderWindow->damageVisual()) {
-    case WOutputRenderWindow::DamageVisual::Highlight:
+    case WGloablRenderWindow::DamageVisual::Highlight:
         return QStringLiteral("highlight");
-    case WOutputRenderWindow::DamageVisual::Off:
+    case WGloablRenderWindow::DamageVisual::Off:
         break;
     }
     return QStringLiteral("off");
@@ -997,10 +997,10 @@ bool WaylandServer::setDamageVisual(const QString &mode)
     if (!m_renderWindow)
         return false;
     const QString v = mode.trimmed().toLower();
-    WOutputRenderWindow::DamageVisual visual = WOutputRenderWindow::DamageVisual::Off;
+    WGloablRenderWindow::DamageVisual visual = WGloablRenderWindow::DamageVisual::Off;
     if (v == QLatin1String("highlight") || v == QLatin1String("1")
         || v == QLatin1String("true") || v == QLatin1String("on"))
-        visual = WOutputRenderWindow::DamageVisual::Highlight;
+        visual = WGloablRenderWindow::DamageVisual::Highlight;
     else if (v != QLatin1String("off") && v != QLatin1String("none")
              && v != QLatin1String("0") && v != QLatin1String("false"))
         return false;

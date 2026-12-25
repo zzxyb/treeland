@@ -15,7 +15,7 @@
 
 #include <wbackend.h>
 #include <woutput.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wscopedvalue.h>
 #include <wlr_all.h>
 

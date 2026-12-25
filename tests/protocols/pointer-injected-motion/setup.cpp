@@ -7,7 +7,7 @@
 #include "surface/surfacewrapper.h"
 
 #include <wbackend.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wsurfaceitem.h>
 
 #include <QPointer>

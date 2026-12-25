@@ -13,7 +13,7 @@
 #include <winputpopupsurfaceitem.h>
 #include <wxwaylandsurface.h>
 #include <woutputitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 
 #include <QScopedValueRollback>
 
@@ -550,7 +550,7 @@ void SurfaceWrapper::updateClipRect()
 {
     if (!clip() || !window())
         return;
-    auto rw = qobject_cast<WOutputRenderWindow*>(window());
+    auto rw = qobject_cast<WGloablRenderWindow*>(window());
     Q_ASSERT(rw);
     rw->markItemClipRectDirty(this);
 }

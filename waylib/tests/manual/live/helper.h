@@ -12,7 +12,7 @@
 WAYLIB_SERVER_BEGIN_NAMESPACE
 class WServer;
 class WSocket;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WQuickOutputLayout;
 class WCursor;
 class WSeat;
@@ -36,7 +36,7 @@ class Q_DECL_HIDDEN Helper : public QObject
 public:
     explicit Helper(QObject *parent = nullptr);
 
-    void initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine);
+    void initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine);
 
     inline WBackend *backend() const {
         return m_backend;

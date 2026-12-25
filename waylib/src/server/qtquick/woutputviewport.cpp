@@ -140,9 +140,9 @@ WSGTextureProvider *WOutputViewport::wTextureProvider() const
     return qobject_cast<WSGTextureProvider*>(d->bufferRenderer->textureProvider());
 }
 
-WOutputRenderWindow *WOutputViewport::outputRenderWindow() const
+WGloablRenderWindow *WOutputViewport::outputRenderWindow() const
 {
-    return qobject_cast<WOutputRenderWindow*>(window());
+    return qobject_cast<WGloablRenderWindow*>(window());
 }
 
 QQuickItem *WOutputViewport::input() const
@@ -543,7 +543,7 @@ void WOutputViewport::itemChange(ItemChange change, const ItemChangeData &data)
     QQuickItem::itemChange(change, data);
 
     if (change == ItemSceneChange && data.window) {
-        if (!qobject_cast<WOutputRenderWindow*>(data.window)) {
+        if (!qobject_cast<WGloablRenderWindow*>(data.window)) {
             qFatal() << "OutputViewport must using in OutputRenderWindow.";
         }
         W_D(WOutputViewport);

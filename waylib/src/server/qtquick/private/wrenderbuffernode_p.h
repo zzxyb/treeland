@@ -21,7 +21,7 @@ QT_END_NAMESPACE
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
 
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WAYLIB_SERVER_EXPORT WRenderBufferNode : public QSGRenderNode {
 public:
     inline QSizeF size() const {
@@ -52,7 +52,7 @@ public:
     }
     virtual QImage toImage() const { return QImage(); }
 
-    WOutputRenderWindow *renderWindow() const;
+    WGloablRenderWindow *renderWindow() const;
     qreal effectiveDevicePixelRatio() const;
 
     // QML id / objectName chain plus type, for damage logs (passwordField, …).

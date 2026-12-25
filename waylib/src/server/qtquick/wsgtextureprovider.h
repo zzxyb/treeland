@@ -9,7 +9,7 @@
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
 
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WSGTextureProviderPrivate;
 class WAYLIB_SERVER_EXPORT WSGTextureProvider : public QSGTextureProvider, public WObject
 {
@@ -19,9 +19,9 @@ class WAYLIB_SERVER_EXPORT WSGTextureProvider : public QSGTextureProvider, publi
     Q_PROPERTY(bool smooth READ smooth WRITE setSmooth NOTIFY smoothChanged FINAL)
 
 public:
-    explicit WSGTextureProvider(WOutputRenderWindow *window);
+    explicit WSGTextureProvider(WGloablRenderWindow *window);
 
-    WOutputRenderWindow *window() const;
+    WGloablRenderWindow *window() const;
 
     void setBuffer(wlr_buffer *buffer);
     void setTexture(wlr_texture *texture, wlr_buffer *srcBuffer);

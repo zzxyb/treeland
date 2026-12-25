@@ -10,7 +10,7 @@
 #include "workspace/workspace.h"
 #include "output/output.h"
 
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wbackend.h>
 #include <wforeigntoplevelv1.h>

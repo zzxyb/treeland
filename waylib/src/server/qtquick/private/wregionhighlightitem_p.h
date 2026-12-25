@@ -107,7 +107,7 @@ public:
     const WRegionOverlay *overlay() const { return &m_overlay; }
 
     // Process-wide appearance of the overlay. Each item reads these on every
-    // sync, so a change lands on the next rendered frame; WOutputRenderWindow
+    // sync, so a change lands on the next rendered frame; WGloablRenderWindow
     // only forwards treeland-debug's settings here.
     static void setHighlightColor(const QColor &color);
     static QColor highlightColor();

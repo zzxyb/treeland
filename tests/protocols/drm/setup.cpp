@@ -15,7 +15,7 @@
 #include <QImage>
 
 #include <wbackend.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wsurfaceitem.h>
 #include <wtextureproviderprovider.h>
 #include <woutputviewport.h>

@@ -8,7 +8,7 @@
 
 #include <woutputitem.h>
 #include <wsurfaceitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wxdgsurface.h>
 #include <wxdgpopupsurface.h>
 #include <wlayersurface.h>

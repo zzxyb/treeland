@@ -9,7 +9,7 @@
 #include <WSeat>
 #include <WServer>
 #include <WXdgShell>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wquickoutputlayout.h>
 #include <wrenderhelper.h>
@@ -47,7 +47,7 @@ VisualHelper::VisualHelper(QObject *parent)
     m_cursor->setVisible(true);
 }
 
-void VisualHelper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
+void VisualHelper::initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine)
 {
     m_backend = m_server->attach<WBackend>();
     m_server->start();
@@ -109,7 +109,7 @@ void VisualHelper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEng
     connect(xdgShell, &WXdgShell::toplevelSurfaceRemoved,
             m_xdgShellCreator, &WQmlCreator::removeByOwner);
 
-    connect(window, &WOutputRenderWindow::outputViewportInitialized, this,
+    connect(window, &WGloablRenderWindow::outputViewportInitialized, this,
             [](WOutputViewport *viewport) {
         auto *output = viewport->output();
         if (output->property("_Enabled").toBool())

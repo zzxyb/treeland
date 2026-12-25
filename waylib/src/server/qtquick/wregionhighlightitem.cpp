@@ -4,7 +4,7 @@
 #include "private/wregionhighlightitem_p.h"
 #include "woutputlayer.h"
 #include "woutputviewport.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "wayliblogging.h"
 #include "wsgdamagelog_p.h"
 #include <private/qquickitem_p.h>
@@ -385,9 +385,9 @@ void WRegionHighlightItem::hide()
 
 void WRegionHighlightItem::sync()
 {
-    auto *win = qobject_cast<WOutputRenderWindow*>(window());
+    auto *win = qobject_cast<WGloablRenderWindow*>(window());
     if (!m_viewport || !win
-        || win->damageVisual() != WOutputRenderWindow::DamageVisual::Highlight) {
+        || win->damageVisual() != WGloablRenderWindow::DamageVisual::Highlight) {
         m_overlay.expire();
         m_overlay.clear();
         hide();

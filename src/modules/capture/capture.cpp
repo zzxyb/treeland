@@ -16,7 +16,7 @@
 
 #include <wlayersurface.h>
 #include <woutputitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wquickcursor.h>
 #include <wquicktextureproxy.h>
@@ -106,7 +106,7 @@ CaptureSource::CaptureSourceHint CaptureContextV1::sourceHint() const
 }
 
 CaptureContextV1::CaptureContextV1(treeland_capture_context_v1 *h,
-                                   WOutputRenderWindow *outputRenderWindow,
+                                   WGloablRenderWindow *outputRenderWindow,
                                    QObject *parent)
     : QObject(parent)
     , m_handle(h)
@@ -200,7 +200,7 @@ void CaptureContextV1::onCreateSession(treeland_capture_session_v1 *session)
             &CaptureContextV1::handleFrameDone);
     connect(m_session, &treeland_capture_session_v1::beforeDestroy, this, [this] {
         disconnect(outputRenderWindow(),
-                   &WOutputRenderWindow::renderEnd,
+                   &WGloablRenderWindow::renderEnd,
                    this,
                    &CaptureContextV1::handleRenderEnd);
     });
@@ -237,7 +237,7 @@ void CaptureContextV1::handleSessionStart()
 {
     m_currentFrameData.acked = true;
     auto conn = connect(outputRenderWindow(),
-                        &WOutputRenderWindow::renderEnd,
+                        &WGloablRenderWindow::renderEnd,
                         this,
                         &CaptureContextV1::handleRenderEnd,
                         Qt::AutoConnection);
@@ -273,7 +273,7 @@ QPointer<CaptureSource> CaptureContextV1::captureSource() const
     return m_captureSource;
 }
 
-QPointer<WOutputRenderWindow> CaptureContextV1::outputRenderWindow() const
+QPointer<WGloablRenderWindow> CaptureContextV1::outputRenderWindow() const
 {
     return m_outputRenderWindow;
 }
@@ -349,12 +349,12 @@ void CaptureManagerV1::setSelector(CaptureSourceSelector *selector)
     Q_EMIT selectorChanged();
 }
 
-WOutputRenderWindow *CaptureManagerV1::outputRenderWindow() const
+WGloablRenderWindow *CaptureManagerV1::outputRenderWindow() const
 {
     return m_outputRenderWindow;
 }
 
-void CaptureManagerV1::setOutputRenderWindow(WOutputRenderWindow *renderWindow)
+void CaptureManagerV1::setOutputRenderWindow(WGloablRenderWindow *renderWindow)
 {
     if (m_outputRenderWindow == renderWindow) {
         return;
@@ -601,7 +601,7 @@ void CaptureSourceSelector::doneSelection()
 {
     // Selection is done, begin to construct selection source
     connect(renderWindow(),
-            &WOutputRenderWindow::renderEnd,
+            &WGloablRenderWindow::renderEnd,
             this,
             &CaptureSourceSelector::createImage);
     m_internalContentItem->setVisible(false);
@@ -678,15 +678,15 @@ void CaptureSourceSelector::updateItemSelectorItemTypes()
     }
 }
 
-WOutputRenderWindow *CaptureSourceSelector::renderWindow() const
+WGloablRenderWindow *CaptureSourceSelector::renderWindow() const
 {
-    return qobject_cast<WOutputRenderWindow *>(window());
+    return qobject_cast<WGloablRenderWindow *>(window());
 }
 
 void CaptureSourceSelector::createImage()
 {
     disconnect(renderWindow(),
-               &WOutputRenderWindow::renderEnd,
+               &WGloablRenderWindow::renderEnd,
                this,
                &CaptureSourceSelector::createImage);
     if (m_selectedSource) {

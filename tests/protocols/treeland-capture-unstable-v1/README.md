@@ -54,7 +54,7 @@ context，完整步骤如下。
    `source_ready(..., width=64, height=64, source_type=WINDOW)`；fixture 同时断言
    source 的实际类型为 `CaptureSource::Surface`、尺寸为 `64×64`。
 6. 客户端发送 `capture()`。协议 roundtrip 确认生产 `onCapture()` 与 selector
-   `doneSelection()` 已执行；fixture 调用真实 `WOutputRenderWindow::render()`。
+   `doneSelection()` 已执行；fixture 调用真实 `WGloablRenderWindow::render()`。
    `renderEnd` 驱动 `CaptureSource::createImage()`，由 `WTextureCapturer` 读取所选
    `WSurfaceItemContent` 的生产纹理。
 7. 客户端收到 `treeland_capture_frame_v1.buffer(format, 64, 64, 256)` 后，以该

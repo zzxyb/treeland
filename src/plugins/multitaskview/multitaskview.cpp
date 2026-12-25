@@ -12,7 +12,7 @@
 #include "workspace/workspace.h"
 
 #include <woutputitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 
 #include <QtConcurrentMap>
 #include <QQuickWindow>
@@ -639,7 +639,7 @@ void MultitaskviewSurfaceModel::doCalculateLayout(const QList<ModelDataPtr> &raw
 
 void MultitaskviewSurfaceModel::doUpdateZOrder(const QList<ModelDataPtr> &rawData)
 {
-    auto surfaces = WOutputRenderWindow::paintOrderItemList(
+    auto surfaces = WGloablRenderWindow::paintOrderItemList(
         workspace()->workspaceManager(),
         [this](QQuickItem *item) -> bool {
             auto surfaceWrapper = qobject_cast<SurfaceWrapper *>(item);

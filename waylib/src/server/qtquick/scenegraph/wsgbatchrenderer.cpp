@@ -13,7 +13,7 @@
 #include "wsgdamagenode_p.h"
 #include "wsgdamagetracker_p.h"
 #include "wsgimagenode_p.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "private/wprivateaccessor_p.h"
 
 #include <qmath.h>

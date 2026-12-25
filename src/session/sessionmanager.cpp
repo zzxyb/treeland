@@ -36,7 +36,7 @@
 #endif
 #include "surface/surfacewrapper.h"
 
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wsocket.h>
 #include <wforeigntoplevelv1.h>
 #include <wserver.h>
@@ -384,7 +384,7 @@ std::shared_ptr<Session> SessionManager::ensureSession(const QString &id, QStrin
                             }
                             QObject::connect(
                                 renderWindow,
-                                &WOutputRenderWindow::effectiveDevicePixelRatioChanged,
+                                &WGloablRenderWindow::effectiveDevicePixelRatioChanged,
                                 this,
                                 &SessionManager::syncSessionScaleSettings,
                                 Qt::UniqueConnection);

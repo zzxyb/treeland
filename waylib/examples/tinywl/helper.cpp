@@ -26,7 +26,7 @@
 #include <wxwayland.h>
 #include <woutputitem.h>
 #include <wquickcursor.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wqmlcreator.h>
 #include <winputmethodhelper.h>
 #include <winputmethodv2_p.h>
@@ -75,7 +75,7 @@ Helper *Helper::m_instance = nullptr;
 Helper::Helper(QObject *parent)
     : WSeatEventFilter(parent)
     , WObject()
-    , m_renderWindow(new WOutputRenderWindow(this))
+    , m_renderWindow(new WGloablRenderWindow(this))
     , m_server(new WServer(this))
     , m_surfaceContainer(new RootSurfaceContainer(m_renderWindow->contentItem()))
     , m_backgroundContainer(new LayerSurfaceContainer(m_surfaceContainer))
@@ -127,7 +127,7 @@ QmlEngine *Helper::qmlEngine() const
     return qobject_cast<QmlEngine*>(::qmlEngine(this));
 }
 
-WOutputRenderWindow *Helper::window() const
+WGloablRenderWindow *Helper::window() const
 {
     return m_renderWindow;
 }
@@ -775,10 +775,10 @@ void Helper::enableOutput(WOutput *output)
     // Enable on default
     auto *wlrOutput = output->handle();
     // Don't care for WOutput::isEnabled, must do WOutput::commit here,
-    // In order to ensure trigger QWOutput::frame signal, WOutputRenderWindow
+    // In order to ensure trigger QWOutput::frame signal, WGloablRenderWindow
     // needs this signal to render next frmae. Because QWOutput::frame signal
-    // maybe Q_EMIT before WOutputRenderWindow::attach, if no commit here,
-    // WOutputRenderWindow will ignore this ouptut on render.
+    // maybe Q_EMIT before WGloablRenderWindow::attach, if no commit here,
+    // WGloablRenderWindow will ignore this ouptut on render.
     if (!output->property("_Enabled").toBool()) {
         output->setProperty("_Enabled", true);
         wlr_output_state newState;

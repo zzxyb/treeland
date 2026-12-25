@@ -19,7 +19,7 @@
 #include <woutputitem.h>
 #include <woutputhelper.h>
 #include <woutputlayer.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wrenderhelper.h>
 #include <wserver.h>
@@ -165,7 +165,7 @@ class WSGDamageDebugVisualTest : public QObject
     Q_OBJECT
 
 public:
-    static void setGlobals(WOutputRenderWindow *window, WOutputViewport *viewport,
+    static void setGlobals(WGloablRenderWindow *window, WOutputViewport *viewport,
                            QQuickItem *scene, VisualHelper *helper)
     {
         m_window = window;
@@ -175,7 +175,7 @@ public:
     }
 
 private:
-    static inline WOutputRenderWindow *m_window = nullptr;
+    static inline WGloablRenderWindow *m_window = nullptr;
     static inline WOutputViewport *m_viewport = nullptr;
     static inline QQuickItem *m_scene = nullptr;
     static inline VisualHelper *m_helper = nullptr;
@@ -523,7 +523,7 @@ private:
             // grabToImage refs the item as an effect source and would dirty
             // this frame's flushRegion, so it runs on a follow-up frame.
             const auto previous = m_window->damageVisual();
-            m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+            m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
             const auto grab = m_scene->grabToImage();
             if (!grab) {
                 qWarning("grabToImage could not be initiated");
@@ -601,7 +601,7 @@ private:
 
     bool resetPlainScene()
     {
-        m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+        m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
         restoreViewportTransform();
         parkCursor();
         if (!QMetaObject::invokeMethod(m_scene, "resetScene", Qt::DirectConnection))
@@ -963,7 +963,7 @@ void WSGDamageDebugVisualTest::initTestCase()
     if (vulkanSkipsMultiEffectGrab())
         qInfo("Vulkan: skipping MultiEffect (blur/shadow) grabToImage comparisons");
 
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
     parkCursor();
     for (int i = 0; i < 4; ++i)
         QVERIFY2(captureOutput(false).valid, "initial output dump failed");
@@ -980,7 +980,7 @@ void WSGDamageDebugVisualTest::cleanup()
     restoreCursorDefaults();
     restoreViewportTransform();
     parkCursor();
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
     if (m_window && m_window->findChild<QQuickItem*>(QStringLiteral("clientSurface")))
         QVERIFY(waitUntilNoClientSurface());
     for (int i = 0; i < 4; ++i) {
@@ -1018,13 +1018,13 @@ void WSGDamageDebugVisualTest::globalSwitch_appliesFromNextFrame()
     QVERIFY(captureOrSkip(false).valid);
 
     const QScopeGuard restore([this] {
-        WOutputRenderWindow::setDamageTrackingEnabled(true);
+        WGloablRenderWindow::setDamageTrackingEnabled(true);
         for (int i = 0; i < 2; ++i)
             captureOutput(false);
     });
 
     // Disabling tears the tracker down; the very next frame is a full draw.
-    WOutputRenderWindow::setDamageTrackingEnabled(false);
+    WGloablRenderWindow::setDamageTrackingEnabled(false);
     const FrameSnap off = captureOrSkip(false);
     QVERIFY2(off.full, "first frame after disabling damage tracking must be full");
 
@@ -1034,7 +1034,7 @@ void WSGDamageDebugVisualTest::globalSwitch_appliesFromNextFrame()
 
     // Re-enabling builds a fresh tree. That frame must be full and this output
     // must be attached to the new tracker, so the following move is partial.
-    WOutputRenderWindow::setDamageTrackingEnabled(true);
+    WGloablRenderWindow::setDamageTrackingEnabled(true);
     const FrameSnap on = captureOrSkip(false);
     QVERIFY2(on.full, "first frame after enabling damage tracking must be full");
 
@@ -1056,7 +1056,7 @@ void WSGDamageDebugVisualTest::highlight_moveRegionAndOverlay()
     target->setY(target->y() + 30);
     const QRect now = outputRect(target);
 
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     const FrameSnap snap = captureOrSkip(true);
 
     const int pad = shadowPad();
@@ -1077,7 +1077,7 @@ void WSGDamageDebugVisualTest::highlight_blurMoveRegionAndOverlay()
     panel->setY(panel->y() + 20);
     const QRect now = outputRect(panel);
 
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     const FrameSnap snap = captureOrSkip(true);
 
     const int pad = blurPad();
@@ -1314,7 +1314,7 @@ void WSGDamageDebugVisualTest::highlight_hardwareCursorMoveRegion()
              "QML cursor became visible while simulating the hardware plane");
 
     cursor->setPosition(kCursorMoved);
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     const FrameSnap snap = captureOrSkip(true);
 
     QVERIFY2(!cursorItem()->isVisible(),
@@ -1346,7 +1346,7 @@ void WSGDamageDebugVisualTest::highlight_softwareLayerCursorMoveRegion()
         QVERIFY(captureOutput(false).valid);
 
     cursor->setPosition(kCursorMoved);
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     const FrameSnap snap = captureOrSkip(true);
 
     QVERIFY2(cursorPathMatches(CursorPath::SoftwareLayer),
@@ -1382,7 +1382,7 @@ void WSGDamageDebugVisualTest::highlight_softwareInlineCursorMoveRegion()
     const QRect now = outputRect(item);
     QVERIFY2(oldRect != now, "WCursor::setPosition did not move the cursor item");
 
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     const FrameSnap snap = captureOrSkip(true);
 
     QVERIFY(expectRegionCovers(snap, oldRect, "inline software cursor old"));
@@ -1403,7 +1403,7 @@ void WSGDamageDebugVisualTest::highlight_fadeFramesMatchPainter()
         QSKIP("Vulkan: MultiEffect (shadow) grabToImage is skipped");
     QVERIFY(resetPlainScene());
     auto *target = named("target");
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     target->setX(target->x() + 70);
     QVERIFY(captureOutput(false).valid);
 
@@ -1413,8 +1413,8 @@ void WSGDamageDebugVisualTest::highlight_fadeFramesMatchPainter()
         QVERIFY(expectOverlayMatchesGrab(snap, "fade frame"));
     }
 
-    QTest::qWait(WOutputRenderWindow::damageHighlightFadeMs());
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    QTest::qWait(WGloablRenderWindow::damageHighlightFadeMs());
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
     for (int i = 0; i < 3; ++i)
         QVERIFY(captureOutput(false).valid);
     const FrameSnap faded = captureOrSkip(true);
@@ -1425,7 +1425,7 @@ void WSGDamageDebugVisualTest::highlight_fadeFramesMatchPainter()
 void WSGDamageDebugVisualTest::highlight_settingsApplyFromWindow()
 {
     QVERIFY(resetPlainScene());
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     auto *target = named("target");
     QVERIFY(target);
     target->setX(target->x() + 40);
@@ -1435,9 +1435,9 @@ void WSGDamageDebugVisualTest::highlight_settingsApplyFromWindow()
     QVERIFY2(hl, "highlight overlay item was not created");
     const QColor fill(0, 255, 0, 200);
     const QColor outline(0, 0, 255, 200);
-    WOutputRenderWindow::setDamageHighlightColor(fill);
-    WOutputRenderWindow::setDamageHighlightOutlineColor(outline);
-    WOutputRenderWindow::setDamageHighlightFadeMs(250);
+    WGloablRenderWindow::setDamageHighlightColor(fill);
+    WGloablRenderWindow::setDamageHighlightOutlineColor(outline);
+    WGloablRenderWindow::setDamageHighlightFadeMs(250);
 
     // The overlay applies the process-wide settings on its next sync.
     QVERIFY(captureOutput(false).valid);
@@ -1452,10 +1452,10 @@ void WSGDamageDebugVisualTest::highlight_settingsApplyFromWindow()
     QVERIFY(!quads.render.isEmpty());
     QCOMPARE(quads.render.first().border.rgb(), outline.rgb());
 
-    WOutputRenderWindow::setDamageHighlightColor(QColor(255, 0, 0, 128));
-    WOutputRenderWindow::setDamageHighlightOutlineColor(QColor(0, 0, 255, 128));
-    WOutputRenderWindow::setDamageHighlightFadeMs(WRegionOverlay::defaultFadeOutMs);
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    WGloablRenderWindow::setDamageHighlightColor(QColor(255, 0, 0, 128));
+    WGloablRenderWindow::setDamageHighlightOutlineColor(QColor(0, 0, 255, 128));
+    WGloablRenderWindow::setDamageHighlightFadeMs(WRegionOverlay::defaultFadeOutMs);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
 }
 
 void WSGDamageDebugVisualTest::highlight_idleCompositorErasesOverlay()
@@ -1467,13 +1467,13 @@ void WSGDamageDebugVisualTest::highlight_idleCompositorErasesOverlay()
     // pixels in the primary swapchain. Layer fade is independent.
     QVERIFY(resetPlainScene());
     auto *target = named("target");
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     target->setX(target->x() + 70);
 
     const FrameSnap painted = captureOrSkip(false);
     QVERIFY2(!painted.entries.isEmpty(), "highlight did not record overlay entries");
 
-    QTest::qWait(WOutputRenderWindow::damageHighlightFadeMs() + 50);
+    QTest::qWait(WGloablRenderWindow::damageHighlightFadeMs() + 50);
 
     FrameSnap idle;
     for (int i = 0; i < 4; ++i) {
@@ -1491,16 +1491,16 @@ void WSGDamageDebugVisualTest::highlight_idleCompositorErasesOverlay()
     QVERIFY(expectOverlayMatchesGrab(paintedWithGrab, "overlay before idle compositor"));
     QVERIFY(expectImagesMatch(idle.buffer, idle.grab, "idle compositor left overlay residue"));
 
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
 }
 
 void WSGDamageDebugVisualTest::highlight_popupOpenRegion()
 {
     QVERIFY(resetPlainScene());
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     QVERIFY(QMetaObject::invokeMethod(m_scene, "openPopup", Qt::DirectConnection));
     const FrameSnap snap = captureOrSkip();
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
 
     auto *panel = popupPanel();
     QVERIFY2(panel, "popupPanel was not in the scene");
@@ -1522,10 +1522,10 @@ void WSGDamageDebugVisualTest::highlight_popupCloseRegion()
     QVERIFY2(panel, "popupPanel was not in the scene");
     const QRect oldRect = sceneRect(panel);
 
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     QVERIFY(QMetaObject::invokeMethod(m_scene, "closePopup", Qt::DirectConnection));
     const FrameSnap snap = captureOrSkip(true);
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
 
     QVERIFY(expectRegionCovers(snap, oldRect, "popup close"));
     QVERIFY(expectRegionAvoids(snap, sceneRect(named("sentinel")), "popup close sentinel"));
@@ -1913,7 +1913,7 @@ void WSGDamageDebugVisualTest::lockscreen_userListPopup_closeDuringEnterDoesNotC
     // Turn it on after settle; the user crash is highlight-only.
     QVERIFY(showLockscreenAndSettle());
     const auto previous = m_window->damageVisual();
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     const auto restoreMode = qScopeGuard([previous] {
         m_window->setDamageVisual(previous);
     });
@@ -1940,7 +1940,7 @@ void WSGDamageDebugVisualTest::lockscreen_userListPopup_closeDuringEnterDoesNotC
         wallpaper->setScale(1.0 + i * 0.002);
         pulse->setX(48 + i * 4);
         pulse->setY(96 + (i % 2) * 8);
-        QVERIFY2(m_window->damageVisual() == WOutputRenderWindow::DamageVisual::Highlight,
+        QVERIFY2(m_window->damageVisual() == WGloablRenderWindow::DamageVisual::Highlight,
                  "highlight turned off during lockAlwaysGlass frames");
         QTest::qWait(16);
         QVERIFY2(captureOutput(false, true).valid,
@@ -1962,7 +1962,7 @@ void WSGDamageDebugVisualTest::lockscreen_userListPopup_closeDuringEnterDoesNotC
     // Stay in the enter animation (240ms) before closing, like clicking the
     // chip again while the DTK panel is still scaling in.
     for (int i = 0; i < 6; ++i) {
-        QVERIFY2(m_window->damageVisual() == WOutputRenderWindow::DamageVisual::Highlight,
+        QVERIFY2(m_window->damageVisual() == WGloablRenderWindow::DamageVisual::Highlight,
                  "highlight turned off during popup enter");
         QTest::qWait(16);
         QVERIFY2(captureOutput(false, true).valid,
@@ -1978,7 +1978,7 @@ void WSGDamageDebugVisualTest::lockscreen_userListPopup_closeDuringEnterDoesNotC
     QVERIFY2(sessionPanel->width() >= 200 && sessionPanel->height() >= 200, "session popup has no size");
     QVERIFY(QMetaObject::invokeMethod(lock, "closeSessionPopup", Qt::DirectConnection));
     for (int i = 0; i < 18; ++i) {
-        QVERIFY2(m_window->damageVisual() == WOutputRenderWindow::DamageVisual::Highlight,
+        QVERIFY2(m_window->damageVisual() == WGloablRenderWindow::DamageVisual::Highlight,
                  "highlight turned off during popup close");
         QTest::qWait(16);
         QVERIFY2(captureOutput(false, true).valid,
@@ -2089,9 +2089,9 @@ void WSGDamageDebugVisualTest::lockscreen_cursorMove_doesNotMarkBlur()
         QVERIFY(captureOutput(false).valid);
 
     cursor->setPosition(moved);
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     const FrameSnap snap = captureOrSkip(true);
-    m_window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    m_window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
 
     QVERIFY(expectRegionNotFullscreen(snap, "lock cursor move"));
     QVERIFY(expectRegionAvoids(snap, itemOutputRect(named("lockPasswordBlur")),
@@ -2220,19 +2220,19 @@ int runVisualTests(int argc, char *argv[])
     if (!helper)
         return 1;
 
-    auto *window = engine.rootObjects().first()->findChild<WOutputRenderWindow*>(
+    auto *window = engine.rootObjects().first()->findChild<WGloablRenderWindow*>(
         QStringLiteral("renderWindow"));
     if (!window)
         return 1;
     helper->initProtocols(window, &engine);
-    window->setDamageVisual(WOutputRenderWindow::DamageVisual::Off);
+    window->setDamageVisual(WGloablRenderWindow::DamageVisual::Off);
     if (!helper->renderer()) {
         fprintf(stderr, "SKIP test_wsgdamage_visual: no wlroots renderer (no DRM device)\n");
         return 0;
     }
     window->setVisible(true);
 
-    QSignalSpy initSpy(window, &WOutputRenderWindow::outputViewportInitialized);
+    QSignalSpy initSpy(window, &WGloablRenderWindow::outputViewportInitialized);
     if (initSpy.isEmpty())
         initSpy.wait(5000);
 

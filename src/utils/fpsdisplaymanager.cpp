@@ -4,7 +4,7 @@
 #include "fpsdisplaymanager.h"
 #include <QDateTime>
 #include <QQuickWindow>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutput.h>
 #include <woutputviewport.h>
 
@@ -306,7 +306,7 @@ WOutput *FpsDisplayManager::getOutputForWindow() const
         return m_cachedOutput;
     }
 
-    auto renderWindow = qobject_cast<WOutputRenderWindow *>(m_targetWindow);
+    auto renderWindow = qobject_cast<WGloablRenderWindow *>(m_targetWindow);
     if (!renderWindow) {
         return nullptr;
     }

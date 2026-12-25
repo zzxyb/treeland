@@ -3,6 +3,7 @@
 
 #include <wscopedvalue.h>
 #include "output.h"
+#include "cursorrenderpolicy.h"
 #include "desktop/desktopenvironment.h"
 #include "session/sessionoutputmanager.h"
 
@@ -27,7 +28,7 @@
 #include <woutputhelper.h>
 #include <woutputitem.h>
 #include <woutputlayout.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wquicktextureproxy.h>
 #include <wsurfaceitem.h>
 #include <wxdgpopupsurface.h>
@@ -58,7 +59,8 @@ QString Output::getOutputId()
     return native ? getOutputId(native->handle()) : QString();
 }
 
-Output *Output::create(WOutput *output, QQmlEngine *engine, QObject *parent)
+Output *Output::create(WOutput *output, QQmlEngine *engine, CursorRenderPolicy &cursorPolicy,
+                       QObject *parent)
 {
     auto *config = WaylandServer::instance()->globalConfig();
     auto *o = new Output(output, parent);
@@ -80,6 +82,7 @@ Output *Output::create(WOutput *output, QQmlEngine *engine, QObject *parent)
 
     auto contentItem = WaylandServer::instance()->window()->contentItem();
     outputItem->setParentItem(contentItem);
+    cursorPolicy.addOutput(outputItem);
     outputItem->setOutput(output);
     o->setOutputItem(outputItem);
 
@@ -640,10 +643,10 @@ void Output::activate()
     auto wlrOutput = native->handle();
     WOutputStateGuard newState;
     // Don't care for WOutput::isEnabled, must do WOutput::commit here,
-    // In order to ensure trigger wlr_output frame signal, WOutputRenderWindow
+    // In order to ensure trigger wlr_output frame signal, WGloablRenderWindow
     // needs this signal to render next frame. Because the frame signal
-    // may be emitted before WOutputRenderWindow::attach, if no commit here,
-    // WOutputRenderWindow will ignore this output on render.
+    // may be emitted before WGloablRenderWindow::attach, if no commit here,
+    // WGloablRenderWindow will ignore this output on render.
     // _Enabled records that treeland has driven this WOutput at least once: it
     // lives on the WOutput, not on this wrapper, so it survives a mirror/extension
     // rebuild. It is deliberately not isActive(): a replacement wrapper starts out

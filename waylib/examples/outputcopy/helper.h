@@ -15,7 +15,7 @@ QT_END_NAMESPACE
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
 class WServer;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WQuickOutputLayout;
 class WCursor;
 class WSeat;
@@ -60,7 +60,7 @@ private:
     WCursor *m_cursor = nullptr;
     QPointer<WSeat> m_seat;
 
-    WOutputRenderWindow *m_renderWindow = nullptr;
+    WGloablRenderWindow *m_renderWindow = nullptr;
     WOutputItem *m_primaryOutput = nullptr;
     QPointer<WOutputViewport> m_primaryOutputViewport;
     QList<WOutputLayer*> m_hardwareLayersOfPrimaryOutput;

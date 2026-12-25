@@ -64,7 +64,7 @@ class WCursor;
 class WExtForeignToplevelListV1;
 class WForeignToplevel;
 class WOutput;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WServer;
 class WSessionLock;
 class WSessionLockManager;
@@ -217,7 +217,7 @@ public:
     SurfaceWrapper *activatedSurface() const;
     SessionManager *sessionManager() const;
     QmlEngine *qmlEngine() const;
-    WOutputRenderWindow *window() const;
+    WGloablRenderWindow *window() const;
     GraphicsPlatform *graphicsPlatform() const;
     ShellHandler *shellHandler() const;
     Session *activeSession() const;
@@ -458,7 +458,7 @@ private:
     CurrentMode m_currentMode{ CurrentMode::Normal };
 
     // QtQuick scene and presentation
-    WOutputRenderWindow *m_renderWindow = nullptr;
+    WGloablRenderWindow *m_renderWindow = nullptr;
     std::unique_ptr<GraphicsPlatform> m_graphicsPlatform;
     QQuickItem *m_dockPreview = nullptr;
     QQuickItem *m_fpsDisplay = nullptr;

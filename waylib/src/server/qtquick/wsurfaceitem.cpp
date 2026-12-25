@@ -5,7 +5,7 @@
 
 #include "wcursor.h"
 #include "woutput.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "woutputviewport.h"
 #include "wseat.h"
 #include "wsgtextureprovider.h"
@@ -299,7 +299,7 @@ public:
         auto rw = q->outputRenderWindow();
         if (Q_LIKELY(rw)) {
             // wayland protocol job should not run in rendering thread, so set context qobject to contentItem
-            frameDoneConnection = QObject::connect(rw, &WOutputRenderWindow::renderEnd,
+            frameDoneConnection = QObject::connect(rw, &WGloablRenderWindow::renderEnd,
                                                    q, [this, q] (const QList<QPointer<WOutput>> committedOutputs) {
                                                        lastRendered = rendered;
                                                        if (Q_LIKELY((rendered || q->isVisible()) && live)
@@ -310,7 +310,7 @@ public:
                                                        }
                                                    }); // if signal is emitted from seperated rendering thread, default QueuedConnection is used
         } else {
-            qCFatal(lcWlSurface) << "Needs a WOutputRenderWindow to render the WSurfaceItemContent, "
+            qCFatal(lcWlSurface) << "Needs a WGloablRenderWindow to render the WSurfaceItemContent, "
                                       "but the current window is:" << q->window();
         }
     }
@@ -474,9 +474,9 @@ WSGTextureProvider *WSurfaceItemContent::wTextureProvider() const
 {
     W_DC(WSurfaceItemContent);
 
-    auto w = qobject_cast<WOutputRenderWindow*>(d->window);
+    auto w = qobject_cast<WGloablRenderWindow*>(d->window);
     if (!w || !d->sceneGraphRenderContext() || QThread::currentThread() != d->sceneGraphRenderContext()->thread()) {
-        qCWarning(lcWlSurface, "WQuickCursor::textureProvider: can only be queried on the rendering thread of an WOutputRenderWindow");
+        qCWarning(lcWlSurface, "WQuickCursor::textureProvider: can only be queried on the rendering thread of an WGloablRenderWindow");
         return nullptr;
     }
 
@@ -497,9 +497,9 @@ WSGTextureProvider *WSurfaceItemContent::wTextureProvider() const
     return d->textureProvider;
 }
 
-WOutputRenderWindow *WSurfaceItemContent::outputRenderWindow() const
+WGloablRenderWindow *WSurfaceItemContent::outputRenderWindow() const
 {
-    return qobject_cast<WOutputRenderWindow*>(window());
+    return qobject_cast<WGloablRenderWindow*>(window());
 }
 
 bool WSurfaceItemContent::cacheLastBuffer() const

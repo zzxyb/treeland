@@ -18,7 +18,7 @@
 #include <wbackend.h>
 #include <woutput.h>
 #include <woutputlayout.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wsocket.h>
 
@@ -103,7 +103,7 @@ private Q_SLOTS:
             }
         };
         connect(m_server->window(),
-                &WOutputRenderWindow::outputViewportInitialized,
+                &WGloablRenderWindow::outputViewportInitialized,
                 this,
                 [ensureOutputInLayout](WOutputViewport *viewport) {
                     ensureOutputInLayout(viewport->output());

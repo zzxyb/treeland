@@ -17,7 +17,7 @@ Q_MOC_INCLUDE(<wquickoutputlayout.h>)
 WAYLIB_SERVER_BEGIN_NAMESPACE
 class WServer;
 class WSocket;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WQuickOutputLayout;
 class WCursor;
 class WSeat;
@@ -43,7 +43,7 @@ class VisualHelper : public QObject
 public:
     explicit VisualHelper(QObject *parent = nullptr);
 
-    void initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine);
+    void initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine);
     wlr_renderer *renderer() const { return m_renderer; }
     WQuickOutputLayout *outputLayout() const { return m_outputLayout; }
     WCursor *cursor() const { return m_cursor; }

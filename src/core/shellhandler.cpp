@@ -40,7 +40,7 @@
 #include <winputpopupsurface.h>
 #include <wlayershell.h>
 #include <wlayersurface.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputitem.h>
 #include <woutputlayout.h>
 #include <wserver.h>
@@ -382,7 +382,7 @@ void ShellHandler::init(WServer *server, WSeat *seat)
 
     m_snapTarget = server->attach<SnapTargetV1>();
     m_snapTarget->setOutputRenderWindow(
-        qobject_cast<WOutputRenderWindow *>(m_rootSurfaceContainer->window()));
+        qobject_cast<WGloablRenderWindow *>(m_rootSurfaceContainer->window()));
 
     m_wallpaperShell = server->attach<TreelandWallpaperShellInterfaceV1>(m_wallpaperShell);
     if (WaylandServer::instance()->isDDMDisplay()) {

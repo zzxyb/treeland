@@ -46,7 +46,7 @@ public:
     bool isTextureProvider() const override;
     QSGTextureProvider *textureProvider() const override;
     WSGTextureProvider *wTextureProvider() const override;
-    WOutputRenderWindow *outputRenderWindow() const override;
+    WGloablRenderWindow *outputRenderWindow() const override;
 
     bool cacheLastBuffer() const;
     void setCacheLastBuffer(bool newCacheLastBuffer);

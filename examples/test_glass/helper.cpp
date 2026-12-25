@@ -9,7 +9,7 @@
 #include <wquickcursor.h>
 #include <wquickoutputlayout.h>
 #include <wrenderhelper.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 
 #include <wlr_all.h>
@@ -45,7 +45,7 @@ void Helper::setWallpaperSource(const QString &wallpaperSource)
     Q_EMIT wallpaperSourceChanged();
 }
 
-void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
+void Helper::initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine)
 {
     m_backend = m_server->attach<WBackend>();
     m_server->start();
@@ -84,7 +84,7 @@ void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
     m_compositor = wlr_compositor_create(m_server->handle(), 6, m_renderer);
     wlr_subcompositor_create(m_server->handle());
 
-    connect(window, &WOutputRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
+    connect(window, &WGloablRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
         // Trigger QWOutput::frame signal in order to ensure WOutputHelper::renderable
         // property is true, OutputRenderWindow when will render this output in next frame.
         {
@@ -92,7 +92,7 @@ void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
 
             // Enable on default
             // Don't care for WOutput::isEnabled, must do WOutput::commit here,
-            // In order to ensure the frame signal fires so WOutputRenderWindow
+            // In order to ensure the frame signal fires so WGloablRenderWindow
             // renders this output in the next frame.
             // Keep the "already enabled" marker on the WOutput object itself:
             // it is released with the output, so a recycled wlr_output address

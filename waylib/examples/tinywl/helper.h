@@ -25,7 +25,7 @@ QT_END_NAMESPACE
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
 class WServer;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WOutputLayout;
 class WCursor;
 class WBackend;
@@ -81,7 +81,7 @@ public:
     static Helper *instance();
 
     QmlEngine *qmlEngine() const;
-    WOutputRenderWindow *window() const;
+    WGloablRenderWindow *window() const;
     Workspace* workspace() const;
     Output* output() const;
     void init();
@@ -144,7 +144,7 @@ private:
     static Helper *m_instance;
 
     // qtquick helper
-    WOutputRenderWindow *m_renderWindow = nullptr;
+    WGloablRenderWindow *m_renderWindow = nullptr;
     QObject *m_windowMenu = nullptr;
 
     // wayland helper

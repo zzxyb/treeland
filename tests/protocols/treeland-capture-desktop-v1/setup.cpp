@@ -11,7 +11,7 @@
 #include "output/output.h"
 
 #include <wbackend.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wsurfaceitem.h>
 #include <woutputviewport.h>
 
@@ -56,7 +56,7 @@ extern "C" void capture_desktop_select_mapped_surface(void *data)
         return;
     }
     g_state.surface_content_ready = 1;
-    const auto paintOrder = WOutputRenderWindow::paintOrderItemList(
+    const auto paintOrder = WGloablRenderWindow::paintOrderItemList(
         server->window()->contentItem(), [](QQuickItem *) { return true; });
     g_state.content_in_paint_order = paintOrder.contains(content) ? 1 : 0;
     g_state.content_visible = content->isVisible() ? 1 : 0;

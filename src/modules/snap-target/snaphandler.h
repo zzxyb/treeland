@@ -11,7 +11,7 @@
 #include <memory>
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 WAYLIB_SERVER_END_NAMESPACE
 
 WAYLIB_SERVER_USE_NAMESPACE
@@ -29,8 +29,8 @@ public:
 
     static constexpr int InterfaceVersion = 1;
 
-    WOutputRenderWindow *outputRenderWindow() const;
-    void setOutputRenderWindow(WOutputRenderWindow *renderWindow);
+    WGloablRenderWindow *outputRenderWindow() const;
+    void setOutputRenderWindow(WGloablRenderWindow *renderWindow);
 
     QByteArrayView interfaceName() const override;
 

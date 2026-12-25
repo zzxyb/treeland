@@ -12,6 +12,7 @@
 #include <QString>
 #include <QStringList>
 
+#include "cursorrenderpolicy.h"
 #include "modules/output-group/outputgroupmanagerinterfacev1.h"
 
 #include <woutputmanagerv1.h>
@@ -42,7 +43,7 @@ WAYLIB_SERVER_BEGIN_NAMESPACE
 class WOutput;
 class WBackend;
 class WListenerOwner;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WOutputViewport;
 class WXdgOutputManager;
 WAYLIB_SERVER_END_NAMESPACE
@@ -61,7 +62,7 @@ public:
 
     explicit OutputManager(RootSurfaceContainer *rootContainer,
                            TreelandConfig *config,
-                           WAYLIB_SERVER_NAMESPACE::WOutputRenderWindow *renderWindow,
+                           WAYLIB_SERVER_NAMESPACE::WGloablRenderWindow *renderWindow,
                            QObject *parent = nullptr);
     ~OutputManager() override;
 
@@ -188,7 +189,7 @@ private:
                             wlr_output_configuration_v1 *pendingConfig,
                             quint64 generation,
                             WAYLIB_SERVER_NAMESPACE::WOutputHelper::ExtraState extraState,
-                            WAYLIB_SERVER_NAMESPACE::WOutputRenderWindow *renderWindow,
+                            WAYLIB_SERVER_NAMESPACE::WGloablRenderWindow *renderWindow,
                             WAYLIB_SERVER_NAMESPACE::WOutputViewport *viewport,
                             QPointer<WAYLIB_SERVER_NAMESPACE::WOutput> output,
                             QPoint outputPosition,
@@ -208,7 +209,8 @@ private:
     TreelandConfig *const m_config;
     QPointer<Session> m_session;
     quint64 m_sessionGeneration = 0;
-    WAYLIB_SERVER_NAMESPACE::WOutputRenderWindow *m_renderWindow = nullptr;
+    WAYLIB_SERVER_NAMESPACE::WGloablRenderWindow *m_renderWindow = nullptr;
+    CursorRenderPolicy m_cursorRenderPolicy;
     WAYLIB_SERVER_NAMESPACE::WBackend *m_backend = nullptr;
     WAYLIB_SERVER_NAMESPACE::WXdgOutputManager *m_xwaylandOutputManager = nullptr;
     OutputGroupManagerInterfaceV1 *m_outputGroupManager = nullptr;

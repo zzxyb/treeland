@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 
 #include "wtextureproviderprovider.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "private/wglobal_p.h"
 #include "wayliblogging.h"
 
@@ -22,7 +22,7 @@ public:
 
     QPromise<QImage> imgPromise;
     WTextureProviderProvider *const provider;
-    WOutputRenderWindow *const renderWindow;
+    WGloablRenderWindow *const renderWindow;
 };
 
 static void cleanupRbResult(void *rbResult)
@@ -43,7 +43,7 @@ QFuture<QImage> WTextureCapturer::grabToImage()
     auto future = d->imgPromise.future();
 
     if (d->renderWindow->inRendering()) {
-        connect(d->renderWindow, &WOutputRenderWindow::renderEnd, this, &WTextureCapturer::doGrabToImage, Qt::SingleShotConnection);
+        connect(d->renderWindow, &WGloablRenderWindow::renderEnd, this, &WTextureCapturer::doGrabToImage, Qt::SingleShotConnection);
     } else {
         // FIXME What if a new render process start before this job is executed?
         QMetaObject::invokeMethod(this, &WTextureCapturer::doGrabToImage, Qt::AutoConnection);
@@ -55,7 +55,7 @@ void WTextureCapturer::doGrabToImage()
 {
     W_D(WTextureCapturer);
     disconnect(d->renderWindow,
-               &WOutputRenderWindow::renderEnd,
+               &WGloablRenderWindow::renderEnd,
                this,
                &WTextureCapturer::doGrabToImage);
     d->imgPromise.start();

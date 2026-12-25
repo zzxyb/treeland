@@ -10,7 +10,7 @@
 #include <woutput.h>
 #include <woutputhelper.h>
 #include <woutputitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputmanagerv1.h>
 
 namespace {

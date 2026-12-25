@@ -391,7 +391,7 @@ class Q_DECL_HIDDEN RhiTextureManager : public DataManager<RhiTextureManager, Wl
     }
 
     WlrAndRhiTexture *create(QRhiTexture::Format format, uint32_t drmFormat, uint64_t drmModifier, const QSize &size) {
-        auto ow = qobject_cast<WOutputRenderWindow*>(owner());
+        auto ow = qobject_cast<WGloablRenderWindow*>(owner());
         auto texture = WRenderHelper::newTexture(ow->allocator(), ow->renderer(),
                                                  drmFormat, drmModifier, owner()->rhi(),
                                                  size, format, QRhiTexture::RenderTarget);
@@ -1336,10 +1336,10 @@ void WRenderBufferNode::setTextureChangedCallback(TextureChangedNotifer callback
     m_callbackData = data;
 }
 
-WOutputRenderWindow *WRenderBufferNode::renderWindow() const
+WGloablRenderWindow *WRenderBufferNode::renderWindow() const
 {
     Q_ASSERT(m_item);
-    auto rw = qobject_cast<WOutputRenderWindow*>(m_item->window());
+    auto rw = qobject_cast<WGloablRenderWindow*>(m_item->window());
     Q_ASSERT(rw);
     return rw;
 }
@@ -1443,7 +1443,7 @@ static QJsonArray scissorsToJson(const QVector<QRect> &scissors)
 int WRenderBufferNode::dumpTextures(QQuickWindow *window, const QString &dir,
                                     QQuickItem *rootItem)
 {
-    auto *rw = qobject_cast<WOutputRenderWindow *>(window);
+    auto *rw = qobject_cast<WGloablRenderWindow *>(window);
     if (!rw || dir.isEmpty() || !QDir().mkpath(dir))
         return 0;
 

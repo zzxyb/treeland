@@ -6,7 +6,7 @@
 #include <private/qquickitem_p.h>
 
 #include <woutputitem.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wsurfaceitem.h>
 
 WAYLIB_SERVER_USE_NAMESPACE
@@ -107,8 +107,8 @@ void ItemSelector::updateSelectableItems()
 {
     if (!window())
         return;
-    auto renderWindow = qobject_cast<WOutputRenderWindow *>(window());
-    m_selectableItems = WOutputRenderWindow::paintOrderItemList(
+    auto renderWindow = qobject_cast<WGloablRenderWindow *>(window());
+    m_selectableItems = WGloablRenderWindow::paintOrderItemList(
         renderWindow->contentItem(),
         [this](QQuickItem *item) -> bool {
             if (auto viewport = qobject_cast<WOutputItem *>(item)) {

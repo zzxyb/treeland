@@ -28,7 +28,7 @@
 #endif
 
 #include <wsocket.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #ifndef DISABLE_XWAYLAND
 #include <wxwayland.h>
 #endif

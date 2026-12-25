@@ -13,7 +13,7 @@
 #include <wquickcursor.h>
 #include <wquickoutputlayout.h>
 #include <wrenderhelper.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 #include <wxdgtoplevelsurface.h>
 #include <wxdgpopupsurface.h>
@@ -43,7 +43,7 @@ Helper::Helper(QObject *parent)
     m_cursor->setLayout(m_outputLayout);
 }
 
-void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
+void Helper::initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine)
 {
     m_backend = m_server->attach<WBackend>();
     m_server->start();
@@ -90,7 +90,7 @@ void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
     m_compositor = wlr_compositor_create(m_server->handle(), 6, m_renderer);
     wlr_subcompositor_create(m_server->handle());
 
-    connect(window, &WOutputRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
+    connect(window, &WGloablRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
         // Trigger QWOutput::frame signal in order to ensure WOutputHelper::renderable
         // property is true, OutputRenderWindow when will render this output in next frame.
         {
@@ -98,10 +98,10 @@ void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
 
             // Enable on default
             // Don't care for WOutput::isEnabled, must do WOutput::commit here,
-            // In order to ensure trigger QWOutput::frame signal, WOutputRenderWindow
+            // In order to ensure trigger QWOutput::frame signal, WGloablRenderWindow
             // needs this signal to render next frmae. Because QWOutput::frame signal
-            // maybe Q_EMIT before WOutputRenderWindow::attach, if no commit here,
-            // WOutputRenderWindow will ignore this ouptut on render.
+            // maybe Q_EMIT before WGloablRenderWindow::attach, if no commit here,
+            // WGloablRenderWindow will ignore this ouptut on render.
             // Keep the "already enabled" marker on the WOutput object itself:
             // it is released with the output, so a recycled wlr_output address
             // is never mistaken for an already-enabled output.
@@ -170,7 +170,7 @@ int main(int argc, char *argv[]) {
     QQmlApplicationEngine waylandEngine;
     waylandEngine.loadFromModule("Live", "Main");
 
-    auto window = waylandEngine.rootObjects().first()->findChild<WOutputRenderWindow*>();
+    auto window = waylandEngine.rootObjects().first()->findChild<WGloablRenderWindow*>();
     Q_ASSERT(window);
 
     Helper *helper = waylandEngine.singletonInstance<Helper*>("Live", "Helper");

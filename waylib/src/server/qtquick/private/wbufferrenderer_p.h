@@ -4,7 +4,7 @@
 #pragma once
 
 #include "wbufferrenderer.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "wrenderhelper.h"
 #include "wsgviewport_p.h"
 
@@ -32,8 +32,8 @@ public:
     {
     }
 
-    inline WOutputRenderWindow *renderWindow() const {
-        return qobject_cast<WOutputRenderWindow *>(window);
+    inline WGloablRenderWindow *renderWindow() const {
+        return qobject_cast<WGloablRenderWindow *>(window);
     }
 
     inline bool shouldCacheBuffer() const {

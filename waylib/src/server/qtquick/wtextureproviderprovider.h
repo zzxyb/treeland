@@ -10,7 +10,7 @@ class WTextureCapturerPrivate;
 class WAYLIB_SERVER_EXPORT WTextureProviderProvider
 {
 public:
-    virtual WOutputRenderWindow *outputRenderWindow() const = 0;
+    virtual WGloablRenderWindow *outputRenderWindow() const = 0;
     virtual WSGTextureProvider *wTextureProvider() const = 0;
 };
 

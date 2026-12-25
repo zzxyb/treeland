@@ -22,7 +22,7 @@
 #include <wrelativepointermanagerv1.h>
 #include <wserver.h>
 #include <wcursor.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <wsurfaceitem.h>
 #include <wxdgpopupsurface.h>
 

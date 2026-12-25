@@ -22,7 +22,7 @@ class SurfaceContainer;
 class WorkspaceModel;
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 WAYLIB_SERVER_END_NAMESPACE
 
 WAYLIB_SERVER_USE_NAMESPACE
@@ -246,7 +246,7 @@ private:
     // scheduleCommitJob callbacks on the current render window. Tracking
     // starts with the source and follows output additions/removals so the
     // first screenshot can read an already displayed frame.
-    QPointer<WOutputRenderWindow> m_commitWindow;
+    QPointer<WGloablRenderWindow> m_commitWindow;
     QObject *m_commitTracker = nullptr;
     void syncCommitTracker();
 };

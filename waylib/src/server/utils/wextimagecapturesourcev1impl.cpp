@@ -3,7 +3,7 @@
 
 #include "wextimagecapturesourcev1impl.h"
 #include "wbufferrenderer_p.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "woutput.h"
 #include "wqmlhelper_p.h"
 #include "wtools.h"
@@ -78,7 +78,7 @@ void WExtImageCaptureSourceV1Impl::setOutput(WOutput *output)
 
 bool WExtImageCaptureSourceV1Impl::accept(wlr_ext_foreign_toplevel_image_capture_source_manager_v1_request *request)
 {
-    const auto *window = qobject_cast<WOutputRenderWindow *>(m_sourceItem->window());
+    const auto *window = qobject_cast<WGloablRenderWindow *>(m_sourceItem->window());
     const qreal devicePixelRatio = window ? window->effectiveDevicePixelRatio() : 1.0;
     const QSize pixelSize = (m_sourceItem->size() * devicePixelRatio).toSize();
     const bool ready = window && !pixelSize.isEmpty() && configureFormats();
@@ -136,7 +136,7 @@ void WExtImageCaptureSourceV1Impl::start(bool with_cursors)
         return;
     }
 
-    m_renderWindow = qobject_cast<WOutputRenderWindow *>(m_sourceItem->window());
+    m_renderWindow = qobject_cast<WGloablRenderWindow *>(m_sourceItem->window());
     if (!m_renderWindow) {
         qCWarning(lcWlImageCapture) << "No render window available for start";
         deleteLater();
@@ -175,7 +175,7 @@ void WExtImageCaptureSourceV1Impl::start(bool with_cursors)
     // Connect to renderEnd signal
     if (!m_renderEndConnection) {
         m_renderEndConnection = connect(m_renderWindow,
-                                       &WOutputRenderWindow::renderEnd,
+                                       &WGloablRenderWindow::renderEnd,
                                        this,
                                        &WExtImageCaptureSourceV1Impl::handleRenderEnd,
                                        Qt::AutoConnection);

@@ -13,7 +13,7 @@
 #include "modules/foreign-toplevel/foreigntoplevelmanagerv3.h"
 #include "surface/surfacewrapper.h"
 #include "workspace/workspace.h"
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 
 DesktopEnvironment::DesktopEnvironment(TreelandUserConfig *config, Workspace *workspace,
                                        WaylandServer *runtime,

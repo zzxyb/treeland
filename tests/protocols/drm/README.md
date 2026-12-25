@@ -30,7 +30,7 @@ format/node 数据，并监听 `wl_display` 销毁。测试不拥有或手动销
 `wl_drm.device render node → GBM device → GBM BO → 导出的 DMA-BUF FD →
 wl_drm.create_prime_buffer → wlroots wlr_drm_buffer / wl_buffer →
 xdg toplevel map → ShellHandler / SurfaceWrapper / WSurfaceItemContent →
-WOutputRenderWindow render → WTextureCapturer readback`。
+WGloablRenderWindow render → WTextureCapturer readback`。
 
 `authenticate` 的 magic 为 `0`。wlroots 的现代 render-node 实现不需要 DRM master
 authentication，处理函数无条件发送 `authenticated`；该断言验证 Treeland 公开的 native

@@ -35,7 +35,7 @@
 #include <QVariantMap>
 
 // Waylib
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 
 // System
 #include <security/pam_appl.h>

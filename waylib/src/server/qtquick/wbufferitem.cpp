@@ -4,7 +4,7 @@
 #include "wbufferitem.h"
 #include <wpointer.h>
 
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "wsgtextureprovider.h"
 #include "wayliblogging.h"
 
@@ -65,10 +65,10 @@ WSGTextureProvider *WBufferItem::wTextureProvider() const
 {
     W_DC(WBufferItem);
 
-    auto w = qobject_cast<WOutputRenderWindow*>(d->window);
+    auto w = qobject_cast<WGloablRenderWindow*>(d->window);
     if (!w || !d->sceneGraphRenderContext() || QThread::currentThread() != d->sceneGraphRenderContext()->thread()) {
         qCWarning(lcWlBufferItem)
-            << "WBufferItem::wTextureProvider can only be queried on the rendering thread of a WOutputRenderWindow";
+            << "WBufferItem::wTextureProvider can only be queried on the rendering thread of a WGloablRenderWindow";
         return nullptr;
     }
 
@@ -82,9 +82,9 @@ WSGTextureProvider *WBufferItem::wTextureProvider() const
     return d->textureProvider;
 }
 
-WOutputRenderWindow *WBufferItem::outputRenderWindow() const
+WGloablRenderWindow *WBufferItem::outputRenderWindow() const
 {
-    return qobject_cast<WOutputRenderWindow*>(window());
+    return qobject_cast<WGloablRenderWindow*>(window());
 }
 
 wlr_buffer *WBufferItem::buffer() const

@@ -29,7 +29,7 @@ Vendored fork of Qt Quick's `QSGBatchRenderer`.
   - 6.12+: node mutability groups stay neutral (`QSGNodePrivate` is not
     exported), matching the 6.11 invalidation rules
 - `WSGContext` covers `QQuickRenderControlPrivate::sg` before the first
-  `QQuickRenderControl` is constructed (`WOutputRenderWindow` and
+  `QQuickRenderControl` is constructed (`WGloablRenderWindow` and
   `WRenderHelper::getGraphicsApi()`). Its render context overrides
   `createRenderer()` so the window renderer is created as `WSGBatchRenderer`
   in `syncSceneGraph()`, instead of swapping Qt's renderer after `sync()`.
@@ -117,12 +117,12 @@ Vendored fork of Qt Quick's `QSGBatchRenderer`.
   - `on` / `full`: track, GPU scissor, cull, and recopy blitters by damage.
   `Renderer::setDamageMode(DamageMode::Off)` forces `off` on one renderer
   (nested MultiEffect / extra-QRhi).
-  Visual overlay is `WOutputRenderWindow::damageVisual`
+  Visual overlay is `WGloablRenderWindow::damageVisual`
   (`WAYLIB_DEBUG_DAMAGE=highlight`; default off).
   Per-step tracker / blitter logs are independent:
   `QT_LOGGING_RULES=waylib.renderer.damage.debug=true`.
   Highlight is a `WOutputLayer` created per viewport by
-  `WOutputRenderWindow`. Quads are pooled `QQuickRectangle`s; the layer
+  `WGloablRenderWindow`. Quads are pooled `QQuickRectangle`s; the layer
   is sized to the overlay AABB. `OutputHelper` records `lastFlushRegion`
   after each output render. Batch renderer and `WBufferRenderer` do not
   own overlay state.

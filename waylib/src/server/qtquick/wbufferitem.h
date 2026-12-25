@@ -18,7 +18,7 @@ WAYLIB_SERVER_BEGIN_NAMESPACE
 
 class WBufferItemPrivate;
 class WSGTextureProvider;
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 
 // Minimal buffer-backed item: accepts a wlr_buffer and renders it; always keeps the last buffer.
 class WAYLIB_SERVER_EXPORT WBufferItem : public QQuickItem, public virtual WTextureProviderProvider
@@ -38,7 +38,7 @@ public:
     bool isTextureProvider() const override;
     QSGTextureProvider *textureProvider() const override;
     WSGTextureProvider *wTextureProvider() const override;
-    WOutputRenderWindow *outputRenderWindow() const override;
+    WGloablRenderWindow *outputRenderWindow() const override;
 
 Q_SIGNALS:
     void bufferChanged();

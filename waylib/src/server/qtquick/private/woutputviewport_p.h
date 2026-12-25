@@ -4,7 +4,7 @@
 #pragma once
 
 #include "woutputviewport.h"
-#include "woutputrenderwindow.h"
+#include "wgloablrenderwindow.h"
 #include "woutputbufferrenderer_p.h"
 
 #include <wlr_all.h>
@@ -35,8 +35,8 @@ public:
 
     }
 
-    inline WOutputRenderWindow *outputWindow() const {
-        return static_cast<WOutputRenderWindow*>(window);
+    inline WGloablRenderWindow *outputWindow() const {
+        return static_cast<WGloablRenderWindow*>(window);
     }
 
     inline static WOutputViewportPrivate *get(WOutputViewport *viewport) {
@@ -51,7 +51,7 @@ public:
     void initForOutput();
     void update();
 
-    // call in WOutputRenderWindow
+    // call in WGloablRenderWindow
     inline void notifyLayersChanged() {
         Q_EMIT q_func()->layersChanged();
     }

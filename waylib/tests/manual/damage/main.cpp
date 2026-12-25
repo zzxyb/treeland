@@ -11,7 +11,7 @@
 #include <wquickcursor.h>
 #include <wquickoutputlayout.h>
 #include <wrenderhelper.h>
-#include <woutputrenderwindow.h>
+#include <wgloablrenderwindow.h>
 #include <woutputviewport.h>
 
 #include <wlr_all.h>
@@ -40,9 +40,9 @@ QString Helper::damageVisual() const
     if (!m_window)
         return QStringLiteral("off");
     switch (m_window->damageVisual()) {
-    case WOutputRenderWindow::DamageVisual::Highlight:
+    case WGloablRenderWindow::DamageVisual::Highlight:
         return QStringLiteral("highlight");
-    case WOutputRenderWindow::DamageVisual::Off:
+    case WGloablRenderWindow::DamageVisual::Off:
         break;
     }
     return QStringLiteral("off");
@@ -53,11 +53,11 @@ void Helper::setDamageVisual(const QString &mode)
     if (!m_window)
         return;
     const QString lower = mode.toLower().trimmed();
-    WOutputRenderWindow::DamageVisual visual = WOutputRenderWindow::DamageVisual::Off;
+    WGloablRenderWindow::DamageVisual visual = WGloablRenderWindow::DamageVisual::Off;
     if (lower == "highlight" || lower == "1" || lower == "true" || lower == "on")
-        visual = WOutputRenderWindow::DamageVisual::Highlight;
+        visual = WGloablRenderWindow::DamageVisual::Highlight;
     else if (lower == "off" || lower == "none" || lower == "0" || lower == "false")
-        visual = WOutputRenderWindow::DamageVisual::Off;
+        visual = WGloablRenderWindow::DamageVisual::Off;
     else
         return;
     if (m_window->damageVisual() == visual)
@@ -67,7 +67,7 @@ void Helper::setDamageVisual(const QString &mode)
     Q_EMIT damageDebugModeChanged();
 }
 
-void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
+void Helper::initProtocols(WGloablRenderWindow *window, QQmlEngine *qmlEngine)
 {
     m_window = window;
     m_backend = m_server->attach<WBackend>();
@@ -107,7 +107,7 @@ void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
     m_compositor = wlr_compositor_create(m_server->handle(), 6, m_renderer);
     wlr_subcompositor_create(m_server->handle());
 
-    connect(window, &WOutputRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
+    connect(window, &WGloablRenderWindow::outputViewportInitialized, this, [] (WOutputViewport *viewport) {
         {
             WOutput *output = viewport->output();
             auto *wlrOutput = output->handle();
@@ -129,15 +129,15 @@ void Helper::initProtocols(WOutputRenderWindow *window, QQmlEngine *qmlEngine)
             }
         }
     });
-    connect(window, &WOutputRenderWindow::damageVisualChanged, this, [this] {
+    connect(window, &WGloablRenderWindow::damageVisualChanged, this, [this] {
         Q_EMIT damageVisualChanged();
         Q_EMIT damageDebugModeChanged();
     });
     window->init(m_renderer, m_allocator);
 
     // Default highlight unless env already sets
-    if (qEnvironmentVariableIsEmpty("WAYLIB_DEBUG_DAMAGE") && window->damageVisual() == WOutputRenderWindow::DamageVisual::Off) {
-        window->setDamageVisual(WOutputRenderWindow::DamageVisual::Highlight);
+    if (qEnvironmentVariableIsEmpty("WAYLIB_DEBUG_DAMAGE") && window->damageVisual() == WGloablRenderWindow::DamageVisual::Off) {
+        window->setDamageVisual(WGloablRenderWindow::DamageVisual::Highlight);
     }
 
     wlr_backend_start(m_backend->handle());
@@ -157,7 +157,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine waylandEngine;
     waylandEngine.loadFromModule("DamagePlayground", "Main");
 
-    auto window = waylandEngine.rootObjects().first()->findChild<WOutputRenderWindow*>();
+    auto window = waylandEngine.rootObjects().first()->findChild<WGloablRenderWindow*>();
     Q_ASSERT(window);
 
     Helper *helper = waylandEngine.singletonInstance<Helper*>("DamagePlayground", "Helper");

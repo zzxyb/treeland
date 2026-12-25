@@ -25,7 +25,7 @@
 #include <wlr_all.h>
 
 WAYLIB_SERVER_BEGIN_NAMESPACE
-class WOutputRenderWindow;
+class WGloablRenderWindow;
 class WOutputViewport;
 class WToplevelSurface;
 WAYLIB_SERVER_END_NAMESPACE
@@ -210,7 +210,7 @@ public:
     CaptureSource::CaptureSourceHint sourceHint() const;
     QPointer<treeland_capture_session_v1> session() const;
     QPointer<CaptureSource> captureSource() const;
-    QPointer<WOutputRenderWindow> outputRenderWindow() const;
+    QPointer<WGloablRenderWindow> outputRenderWindow() const;
 
     enum SourceFailure
     {
@@ -222,7 +222,7 @@ public:
     Q_ENUM(SourceFailure)
 
     CaptureContextV1(treeland_capture_context_v1 *h,
-                     WOutputRenderWindow *outputRenderWindow,
+                     WGloablRenderWindow *outputRenderWindow,
                      QObject *parent = nullptr);
     void sendSourceFailed(SourceFailure failure);
 
@@ -252,7 +252,7 @@ private:
     CaptureSource *m_captureSource{ nullptr };
     QPointer<treeland_capture_frame_v1> m_frame{ nullptr };
     QPointer<treeland_capture_session_v1> m_session{ nullptr };
-    const QPointer<WOutputRenderWindow> m_outputRenderWindow;
+    const QPointer<WGloablRenderWindow> m_outputRenderWindow;
     FrameData m_currentFrameData{};
     QRect m_captureRegion;
 };
@@ -285,8 +285,8 @@ public:
 
     void setSelector(CaptureSourceSelector *selector);
 
-    WOutputRenderWindow *outputRenderWindow() const;
-    void setOutputRenderWindow(WOutputRenderWindow *renderWindow);
+    WGloablRenderWindow *outputRenderWindow() const;
+    void setOutputRenderWindow(WGloablRenderWindow *renderWindow);
     QByteArrayView interfaceName() const override;
     QPointer<WToplevelSurface> maskShellSurface() const;
     QPointer<SurfaceWrapper> maskSurfaceWrapper() const;
@@ -310,7 +310,7 @@ private:
     treeland_capture_manager_v1 *m_manager;
     CaptureContextModel *m_captureContextModel;
     CaptureContextV1 *m_contextInSelection;
-    WOutputRenderWindow *m_outputRenderWindow;
+    WGloablRenderWindow *m_outputRenderWindow;
     QPointF m_frozenCursorPos;
     QPointer<WToplevelSurface> m_maskShellSurface;
     QPointer<SurfaceWrapper> m_maskSurfaceWrapper;
@@ -427,7 +427,7 @@ private:
     CaptureSource *selectedSource() const;
     void setSelectedSource(CaptureSource *newSelectedSource, const QRect &region);
     void handleItemSelectorSelectionRegionChanged();
-    WOutputRenderWindow *renderWindow() const;
+    WGloablRenderWindow *renderWindow() const;
     void createImage();
     void releaseMaskSurface();
 
