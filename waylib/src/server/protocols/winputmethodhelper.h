@@ -54,6 +54,9 @@ Q_SIGNALS:
     void textInputCursorRectChanged(QRect cursorRect);
 
 private:
+    friend class WSeatPrivate;
+    static wlr_input_method_keyboard_grab_v2 *grabForKeyboard(wlr_seat_keyboard_grab *grab,
+                                                            wlr_keyboard *keyboard);
     const QList<WInputDevice *> &virtualKeyboards() const;
     void handleNewTI(WTextInput *ti);
     void handleNewIMV2(wlr_input_method_v2 *imv2);

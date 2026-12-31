@@ -49,6 +49,24 @@ void handleKey(struct wlr_seat_keyboard_grab *grab, uint32_t time_msec, uint32_t
     wlr_input_method_keyboard_grab_v2_send_key(arg->grab, time_msec, key, state);
 }
 
+wlr_input_method_keyboard_grab_v2 *WInputMethodHelper::grabForKeyboard(
+    wlr_seat_keyboard_grab *grab, wlr_keyboard *keyboard)
+{
+    if (!grab || grab->interface->key != handleKey)
+        return nullptr;
+
+    auto *imGrab = static_cast<GrabHandlerArg *>(grab->data)->grab;
+    if (!imGrab || !imGrab->resource)
+        return nullptr;
+
+    auto *vk = wlr_input_device_get_virtual_keyboard(&keyboard->base);
+    if (vk && vk->resource
+        && wl_resource_get_client(vk->resource) == wl_resource_get_client(imGrab->resource))
+        return nullptr;
+
+    return imGrab;
+}
+
 void handleModifiers(struct wlr_seat_keyboard_grab *grab, const struct wlr_keyboard_modifiers *modifiers)
 {
     auto arg = reinterpret_cast<GrabHandlerArg*>(grab->data);

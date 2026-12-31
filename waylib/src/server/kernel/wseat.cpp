@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 
 #include "wseat.h"
+#include "winputmethodhelper.h"
 #include "wpointergesturesv1.h"
 #include "wcursor.h"
 #include "winputdevice.h"
@@ -329,6 +330,16 @@ public:
 
     // for keyboard event
     inline bool doNotifyKey(WInputDevice *device, uint32_t keycode, uint32_t state, uint32_t timestamp) {
+        auto *keyboard = wlr_keyboard_from_input_device(device->handle());
+        if (auto *grab = WInputMethodHelper::grabForKeyboard(q_func()->handle()->keyboard_state.grab, keyboard)) {
+            if (!keyboardFocusSurface())
+                return false;
+
+            wlr_input_method_keyboard_grab_v2_set_keyboard(grab, keyboard);
+            wlr_input_method_keyboard_grab_v2_send_key(grab, timestamp, keycode, state);
+
+            return true;
+        }
         q_func()->setKeyboard(device);
 
         if (!keyboardFocusSurface())
@@ -340,6 +351,18 @@ public:
     }
     inline bool doNotifyModifiers(WInputDevice *device) {
         auto keyboard = wlr_keyboard_from_input_device(device->handle());
+
+        if (auto *grab = WInputMethodHelper::grabForKeyboard(q_func()->handle()->keyboard_state.grab, keyboard)) {
+            if (!keyboardFocusSurface())
+                return false;
+
+            if (grab->keyboard != keyboard)
+                wlr_input_method_keyboard_grab_v2_set_keyboard(grab, keyboard);
+            else
+                wlr_input_method_keyboard_grab_v2_send_modifiers(grab, &keyboard->modifiers);
+
+            return true;
+        }
 
         // wlr_seat_set_keyboard() already sends modifiers when the keyboard
         // changes, so skip the explicit send to avoid a duplicate.
